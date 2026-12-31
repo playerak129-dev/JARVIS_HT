@@ -53,7 +53,7 @@ Les modèles vocaux et dépendances peuvent avoir leurs propres licences et cond
 - [x] Importer le code source amont et préserver ses licences.
 - [x] Comparer l'arborescence et les blobs avec la révision source fixe.
 - [x] Documenter l'architecture, les moteurs vocaux candidats et les risques de sécurité.
-- [ ] Exécuter compilation, tests unitaires et lint dans CI.
+- [x] Exécuter compilation, tests unitaires et lint dans CI (292 tests réussis ; 36 avertissements lint).
 - [ ] Vérifier les dépendances natives ARM64 et les modèles.
 - [ ] Implémenter la langue créole et les moteurs validés.
 - [ ] Implémenter et tester la politique d'autorisation des actions Android.
@@ -62,4 +62,4 @@ Les modèles vocaux et dépendances peuvent avoir leurs propres licences et cond
 
 ## État des validations
 
-L'importation du code est comparée au niveau des arbres et des SHA des blobs. Aucun build, test automatisé ou test sur téléphone n'est déclaré réussi avant exécution réelle.
+L'importation est comparée au niveau des arbres et des SHA des blobs. Le build APK debug et les 292 tests unitaires passent dans GitHub Actions ; lint signale 36 avertissements. Aucun test sur téléphone ni validation des moteurs créoles n'est encore déclaré réussi. Voir [docs/IMPORT_STATUS.md](docs/IMPORT_STATUS.md).
