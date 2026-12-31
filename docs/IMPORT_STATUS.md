@@ -1,36 +1,51 @@
-# Import status
+# État de l'importation du code source
 
-Source: https://github.com/judejulius/jarvis
-Audited source revision: `855bdd08`
-Target repository: https://github.com/playerak129-dev/JARVIS_HT
-Target branch: `dev`
+**Dépôt source :** https://github.com/judejulius/jarvis  
+**Révision source figée :** `855bdd08be349218248a878b9124d2a02f5cbc4e`  
+**Dépôt cible :** https://github.com/playerak129-dev/JARVIS_HT  
+**Branche de travail :** `dev`
 
-## Files verified in the target branch
+## Comparaison intégrale de l'arborescence
 
-- `LICENSE` and `NOTICE`
-- `settings.gradle.kts` and root `build.gradle.kts`
-- `app/build.gradle.kts`
-- `gradlew` and `gradle/wrapper/gradle-wrapper.properties`
-- `app/src/main/AndroidManifest.xml`
-- `app/src/main/java/com/jarvis/assistant/ui/MainActivity.kt`
-- `app/src/main/java/com/jarvis/assistant/agent/PhoneAgent.kt`
+Comparaison effectuée avec l'API Git Trees récursive pour les deux dépôts :
 
-The checks above confirm that the Android source tree and build entry points exist on `dev`. They do not establish that every upstream file was imported or that the branch is buildable.
+- Entrées dans l'arborescence source : **330**.
+- Entrées source absentes de `dev` : **0**.
+- Entrées supplémentaires dans `dev` : **5 documents JARVIS HT**.
+- Fichiers binaires et sources upstream : leurs SHA de blob sont conservés.
+- Seule différence parmi les fichiers upstream : `README.md`, adapté pour décrire JARVIS HT et l'état réel du projet.
+- Les dossiers, fichiers de tests, ressources, scripts, wrappers Gradle, workflows CI et fichiers de licence sont présents.
 
-## Remaining import verification
+## Documents ajoutés
 
-- Compare the complete target tree against upstream revision `855bdd08`.
-- Confirm all required source, resources, tests, wrapper files and CI workflows are present.
-- Identify intentional exclusions, generated files, binaries and large model assets.
-- Verify exact upstream file revisions before modifying the voice pipeline.
+- `docs/TECHNICAL_AUDIT.md`
+- `docs/ANDROID_SECURITY_AUDIT.md`
+- `docs/IMPLEMENTATION_ARCHITECTURE.md`
+- `docs/VOICE_ENGINE_EVALUATION.md`
+- Ce document.
 
-## Validation
+## CI
 
-No Gradle build, automated test or physical-device test has been run from this repository. Do not claim build success until those checks actually pass.
+Le workflow `.github/workflows/ci.yml` est maintenant déclenché sur les pushes de `dev`, en plus des branches amont. Une première exécution a été déclenchée par le commit `9b8e790d10d6ae36d54008f9ee24542c86166b20`.
 
-## Integration constraints
+Run : https://github.com/playerak129-dev/JARVIS_HT/actions/runs/53027707413
 
-- Preserve upstream copyright notices and file-level licences.
-- Track third-party model licences separately from the app's GPL licence.
-- Do not integrate the proposed Haitian Creole STT/TTS models until runtime compatibility, Android ABI, redistribution terms and memory use are verified.
-- Keep sensitive Android actions behind explicit user confirmation.
+Le résultat du build, des tests et du lint doit être confirmé à la fin du run. Le script de construction des bibliothèques natives est configuré en échec non bloquant dans le workflow amont ; son résultat doit donc être lu séparément.
+
+## État
+
+- [x] Importer l'arborescence amont complète à la révision fixée.
+- [x] Vérifier qu'aucun fichier amont n'est manquant.
+- [x] Préserver les SHA des blobs upstream.
+- [x] Préserver LICENSE et NOTICE.
+- [x] Documenter les écarts et audits JARVIS HT.
+- [x] Déclencher le workflow CI sur `dev`.
+- [ ] Confirmer la compilation APK.
+- [ ] Confirmer les tests unitaires.
+- [ ] Confirmer lint.
+- [ ] Valider les bibliothèques natives et leurs ABI.
+- [ ] Tester l'APK sur un appareil Android réel.
+
+## Limite de validation
+
+Une comparaison exacte des arbres prouve l'intégrité de l'importation, pas le bon fonctionnement de l'application. Aucun build local ni test sur téléphone n'est revendiqué ici. Aucun APK n'est publié et `main` n'a pas été modifiée.
