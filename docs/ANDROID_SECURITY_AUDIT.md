@@ -1,6 +1,6 @@
 # Audit de sécurité du contrôle Android
 
-**Date :** 2026-12-30  
+**Date :** 2026-12-31  
 **Dépôt source :** [judejulius/jarvis](https://github.com/judejulius/jarvis)  
 **Branche consultée :** `master`  
 **Type :** revue statique ciblée. Aucun test dynamique, build ou test sur appareil n'a été effectué.
@@ -51,33 +51,33 @@ Risques :
 
 **Priorité : critique.** Remplacer le booléen par un défi de confirmation à usage unique, lié à une action structurée et à son résumé exact.
 
-### S3 — `tapByText` traite l'ordre de toucher comme une confirmation
+### S3 — `tapByText` traitait l'ordre de toucher comme une confirmation
 
-La méthode `tapByText` commente que le fait de dire « tap [label] » constitue la confirmation, puis appelle `tap(..., confirmed = true)`.
+La méthode `tapByText` ne doit pas traiter « tap [label] » comme une confirmation d'un effet externe. Le correctif actuel appelle désormais `tap(..., confirmed = false)` ; l'action sensible reste soumise au contrôle existant.
 
 Risques :
 - « touche Envoyer » n'établit pas nécessairement que l'utilisateur a vu et validé le destinataire et le texte exacts ;
 - l'ordre peut provenir d'une reconnaissance vocale erronée.
 
-**Priorité : critique.** Un ordre de navigation ou de clic ne doit pas remplacer une confirmation explicite du contenu et de la cible d'une action irréversible.
+**Priorité : critique.** Le correctif retire cette confirmation implicite. Une confirmation structurée, liée à l'action exacte, reste à implémenter.
 
-### S4 — `long_press` ne passe pas par le contrôle sensible
+### S4 — `long_press` est désormais bloqué en automatisation
 
-L'outil `long_press` appelle directement `a11y.longPress`, sans inspection de l'action déclenchée. Certaines applications exposent des menus ou actions de suppression après un appui long.
+L'outil `long_press` renvoie désormais la consigne de revue manuelle au lieu d'exécuter le geste. Certaines applications exposent des menus ou actions de suppression après un appui long. Le geste pourra être réactivé après mise en place d'une politique centrale.
 
-**Priorité : élevée.** Les gestes doivent être soumis à une politique centrale, avec réinspection de l'écran et confirmation avant l'étape irréversible.
+**Priorité : élevée.** Le blocage temporaire réduit le risque ; une politique centrale et une réinspection restent nécessaires.
 
-### S5 — Détection sensible dépendante du texte visible
+### S5 — Détection sensible dépendante du texte visible (durcie partiellement)
 
-Le chemin `tap_point` recherche le plus petit élément de la capture d'accessibilité sous les coordonnées. Si l'application ne fournit pas de libellé fiable, la chaîne peut être vide et le contrôle lexical ne détectera rien.
+Le chemin `tap_point` recherche le plus petit élément de la capture d'accessibilité sous les coordonnées. Si l'application ne fournit pas de libellé fiable, la chaîne peut être vide. Le chemin d'exécution renvoie maintenant vers une revue manuelle lorsque le libellé est vide, y compris pour `tap` par identifiant.
 
-**Priorité : élevée.** Les coordonnées brutes doivent être interdites pour toute action à effet externe, sauf après identification fiable du contrôle et confirmation explicite.
+**Priorité : élevée.** Les points sans libellé fiable sont maintenant bloqués en automatisation. Les contrôles ambigus ou mal étiquetés restent un risque tant que la politique centrale n'existe pas.
 
-### S6 — Captures d'écran activées par défaut
+### S6 — Captures d'écran : désactivées par défaut dans JARVIS HT
 
-`Settings.allowScreenshots` vaut `true` par défaut. Le modèle peut demander une capture si le profil et Android le permettent.
+Le défaut de `Settings.allowScreenshots` est maintenant `false`. L'utilisateur doit activer explicitement les captures dans les paramètres avant qu'un modèle puisse en demander une.
 
-**Priorité : élevée pour la confidentialité.** Pour JARVIS HT, les captures doivent être désactivées par défaut, demandées au cas par cas, limitées à la tâche et exclues des journaux persistants.
+**Priorité : élevée pour la confidentialité.** Le défaut est corrigé. Le contrôle au cas par cas et l'isolation stricte des captures restent à vérifier.
 
 ### S7 — Permissions plus larges que le noyau minimal
 
@@ -145,3 +145,13 @@ Cette revue est une lecture statique du code. Les risques listés sont des concl
 - [ ] Politique `ActionPolicy` implémentée.
 - [ ] Tests automatisés de sécurité ajoutés et exécutés.
 - [ ] Contrôle d'accessibilité testé sur appareil réel.
+
+
+## 8. Correctifs de durcissement appliqués le 2026-12-31
+
+- `tapByText` ne transforme plus la demande de toucher un libellé en confirmation implicite.
+- Les actions `tap` et `tap_point` sans libellé d'accessibilité fiable sont renvoyées vers une revue manuelle.
+- `long_press` est temporairement bloqué pour l'agent automatisé, car le menu révélé peut contenir une action destructive.
+- Les captures d'écran sont désactivées par défaut ; l'utilisateur doit les activer explicitement.
+
+Ces changements sont un durcissement partiel, pas une politique d'autorisation complète. Le booléen de confirmation générique `userConfirmed` reste un risque majeur : il n'est pas lié au destinataire, au contenu ou à l'action exacte. Il doit être remplacé avant d'activer des actions externes en alpha.

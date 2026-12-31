@@ -378,8 +378,8 @@ class JarvisAccessibilityService : AccessibilityService() {
         val seen = readScreen()
         val matches = seen.elements.filterValues { (it.text ?: it.contentDescription)?.toString().equals(text, ignoreCase = true) }
         val id = matches.keys.singleOrNull() ?: return "Choose the control on your phone."
-        // The person said "tap <label>" themselves, which is their confirmation even for Send.
-        return tap(id, canAct, confirmed = true)
+        // Naming a control is an instruction to navigate, not approval of its exact external effect.
+        return tap(id, canAct, confirmed = false)
     }
 
     companion object {

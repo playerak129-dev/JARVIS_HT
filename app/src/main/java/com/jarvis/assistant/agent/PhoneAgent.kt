@@ -201,28 +201,36 @@ class PhoneAgent(
                 "tap" -> {
                     val id = a.getInt("element_id")
                     val label = a11y.labelOf(id)
-                    val sensitive = SensitiveActions.needsConfirmation(label)
-                    if (settings.confirmSensitive && sensitive && !userConfirmed) {
+                    if (label.isBlank()) {
+                        settleMs = 0
+                        SensitiveActions.MANUAL
+                    } else if (settings.confirmSensitive && SensitiveActions.needsConfirmation(label) && !userConfirmed) {
                         // Enforced here, not left to the model: nothing is sent, called or paid without a yes from the user.
                         settleMs = 0
                         "Blocked: tapping \"$label\" would send, call, pay or delete something. First use ask_user to confirm " +
                             "with the user in one short question (who and what), then tap again if they say yes."
                     } else {
                         a11y.tap(id, { !host.isCancelled }, confirmed = true).also {
-                            if (sensitive) {
+                            if (SensitiveActions.needsConfirmation(label)) {
                                 userConfirmed = false // each send needs its own yes
                                 host.onIrreversible()
                             }
                         }
                     }
                 }
-                "long_press" -> a11y.longPress(a.getInt("element_id"))
+                // A long press can reveal destructive or external actions. Keep it manual until
+                // the post-gesture screen can be classified by a central action policy.
+                "long_press" -> SensitiveActions.MANUAL
                 "tap_point" -> {
                     val x = a.getDouble("x").toFloat()
                     val y = a.getDouble("y").toFloat()
                     val label = a11y.labelAt(x, y)
+                    // Coordinates without a reliable accessible label cannot be safely classified.
+                    if (label.isBlank()) {
+                        settleMs = 0
+                        SensitiveActions.MANUAL
                     // The same rule as tap: a Send, Call or Pay button under the point needs the user's yes first.
-                    if (settings.confirmSensitive && SensitiveActions.needsConfirmation(label) && !userConfirmed) {
+                    } else if (settings.confirmSensitive && SensitiveActions.needsConfirmation(label) && !userConfirmed) {
                         settleMs = 0
                         "Blocked: that point is \"$label\", which would send, call, pay or delete something. First use ask_user to " +
                             "confirm with the user, then tap again if they say yes."
