@@ -41,7 +41,7 @@ jobs:
       # The tests and lint still run below and still turn the workflow red when they fail.
       - name: Build debug APK
         run: |
-          ./gradlew assembleDebug
+          bash ./gradlew assembleDebug
           python3 scripts/check-apk-abis.py debug
 
       - uses: actions/upload-artifact@v4
@@ -50,7 +50,7 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
 
       - name: Unit tests and lint
-        run: ./gradlew testDebugUnitTest lintDebug
+        run: bash ./gradlew testDebugUnitTest lintDebug
 
       - name: Upload test and lint reports
         uses: actions/upload-artifact@v4
