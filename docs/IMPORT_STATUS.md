@@ -5,21 +5,28 @@ Audited source revision: `855bdd08`
 Target repository: https://github.com/playerak129-dev/JARVIS_HT
 Target branch: `dev`
 
-## Imported
+## Files verified in the target branch
 
-- `LICENSE` — upstream licence text.
-- `NOTICE` — copyright, attribution and licence history.
-- `settings.gradle.kts` — Gradle project settings.
-- `build.gradle.kts` — root Android/Kotlin plugin configuration.
-- `app/build.gradle.kts` — Android application build configuration and dependencies.
+- `LICENSE` and `NOTICE`
+- `settings.gradle.kts` and root `build.gradle.kts`
+- `app/build.gradle.kts`
+- `gradlew` and `gradle/wrapper/gradle-wrapper.properties`
+- `app/src/main/AndroidManifest.xml`
+- `app/src/main/java/com/jarvis/assistant/ui/MainActivity.kt`
+- `app/src/main/java/com/jarvis/assistant/agent/PhoneAgent.kt`
 
-## Still missing
+The checks above confirm that the Android source tree and build entry points exist on `dev`. They do not establish that every upstream file was imported or that the branch is buildable.
 
-The Android application source tree, resources, tests, Gradle wrapper, CI workflows, native libraries and model assets have not yet been verified as imported. This is not a complete source import and must not be treated as buildable.
+## Remaining import verification
+
+- Compare the complete target tree against upstream revision `855bdd08`.
+- Confirm all required source, resources, tests, wrapper files and CI workflows are present.
+- Identify intentional exclusions, generated files, binaries and large model assets.
+- Verify exact upstream file revisions before modifying the voice pipeline.
 
 ## Validation
 
-No Gradle build or Android test has been run from this repository.
+No Gradle build, automated test or physical-device test has been run from this repository. Do not claim build success until those checks actually pass.
 
 ## Integration constraints
 
