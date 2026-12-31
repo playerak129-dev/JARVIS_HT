@@ -2,8 +2,8 @@
 
 **Date :** 2026-12-30  
 **Dépôt source audité :** [judejulius/jarvis](https://github.com/judejulius/jarvis)  
-**Branche source consultée :** `master`  
-**État :** audit documentaire du code distant. Aucun fichier Kotlin n'a été modifié, aucun build ni test n'a été exécuté.
+**Révision source figée et importée :** `855bdd08be349218248a878b9124d2a02f5cbc4e`  
+**État :** audit statique du code amont importé. Aucun fichier Kotlin n'a été modifié pour l'adaptation créole. Le build APK et les tests unitaires du socle amont ont depuis réussi dans CI ; aucun test sur appareil réel n'a été effectué.
 
 ## 1. Architecture Android repérée
 
@@ -94,9 +94,9 @@ Le service d'accessibilité est une capacité puissante : il peut observer une p
 - [x] Licence GPL-3.0 présente.
 - [x] Branche `dev` créée depuis `main`.
 - [x] Audit documentaire initial des composants clés.
-- [ ] Code source Android importé dans JARVIS HT.
+- [x] Code source Android importé dans JARVIS HT et comparé intégralement à la révision source figée.
 - [ ] Modifications créoles implémentées.
-- [ ] Tests exécutés.
-- [ ] APK compilé et testé sur appareil réel.
+- [x] Tests unitaires du socle amont exécutés dans CI (292 réussis).
+- [x] APK debug du socle amont compilé dans CI.\n- [ ] APK testé sur appareil réel.
 
 Aucun élément non exécuté n'est présenté comme terminé.
