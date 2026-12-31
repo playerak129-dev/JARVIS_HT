@@ -12,9 +12,22 @@ Comparaison effectuée avec l'API Git Trees récursive pour les deux dépôts :
 - Entrées dans l'arborescence source : **330**.
 - Entrées source absentes de `dev` : **0**.
 - Entrées supplémentaires dans `dev` : **5 documents JARVIS HT**.
-- Fichiers binaires et sources upstream : leurs SHA de blob sont conservés.
-- Seule différence parmi les fichiers upstream : `README.md`, adapté pour décrire JARVIS HT et l'état réel du projet.
-- Les dossiers, fichiers de tests, ressources, scripts, wrappers Gradle, workflows CI et fichiers de licence sont présents.
+- SHA des blobs amont : conservés à l'identique pour tous les fichiers importés.
+- Seule différence parmi les fichiers amont : `README.md`, adapté pour décrire JARVIS HT et son état réel.
+- Les sources, ressources, tests, scripts, wrappers Gradle, workflows CI et fichiers de licence sont présents.
+
+## Validation CI du code importé
+
+Workflow : https://github.com/playerak129-dev/JARVIS_HT/actions/runs/53028435070
+
+- `assembleDebug` : **réussi**.
+- Vérification des APK et de leurs ABI : **réussie**.
+- Tests unitaires : **292 réussis, 0 échec, 0 erreur, 0 ignoré** (54 suites).
+- Lint : **36 avertissements, aucun échec bloquant**.
+- APKs debug générés pour ARM64, ARMv7, x86_64 et universel.
+- Le build natif optionnel de llama-server est séparé de la CI de base et n'est pas validé par ce run.
+
+L'APK est un build debug du code amont importé. Ce n'est pas encore une version JARVIS HT adaptée au créole ni une release de production.
 
 ## Documents ajoutés
 
@@ -24,14 +37,6 @@ Comparaison effectuée avec l'API Git Trees récursive pour les deux dépôts :
 - `docs/VOICE_ENGINE_EVALUATION.md`
 - Ce document.
 
-## CI
-
-Le workflow `.github/workflows/ci.yml` est maintenant déclenché sur les pushes de `dev`, en plus des branches amont. Une première exécution a été déclenchée par le commit `9b8e790d10d6ae36d54008f9ee24542c86166b20`.
-
-Run : https://github.com/playerak129-dev/JARVIS_HT/actions/runs/53027707413
-
-Le résultat du build, des tests et du lint doit être confirmé à la fin du run. Le script de construction des bibliothèques natives est configuré en échec non bloquant dans le workflow amont ; son résultat doit donc être lu séparément.
-
 ## État
 
 - [x] Importer l'arborescence amont complète à la révision fixée.
@@ -39,13 +44,14 @@ Le résultat du build, des tests et du lint doit être confirmé à la fin du ru
 - [x] Préserver les SHA des blobs upstream.
 - [x] Préserver LICENSE et NOTICE.
 - [x] Documenter les écarts et audits JARVIS HT.
-- [x] Déclencher le workflow CI sur `dev`.
-- [ ] Confirmer la compilation APK.
-- [ ] Confirmer les tests unitaires.
-- [ ] Confirmer lint.
-- [ ] Valider les bibliothèques natives et leurs ABI.
+- [x] Faire réussir le build APK dans CI.
+- [x] Faire réussir les 292 tests unitaires.
+- [x] Exécuter lint et consigner ses 36 avertissements.
+- [ ] Examiner et corriger les avertissements lint pertinents avant une release.
+- [ ] Valider les bibliothèques natives et modèles de voix propres à JARVIS HT.
 - [ ] Tester l'APK sur un appareil Android réel.
+- [ ] Implémenter et valider l'adaptation créole et la politique d'autorisation JARVIS HT.
 
 ## Limite de validation
 
-Une comparaison exacte des arbres prouve l'intégrité de l'importation, pas le bon fonctionnement de l'application. Aucun build local ni test sur téléphone n'est revendiqué ici. Aucun APK n'est publié et `main` n'a pas été modifiée.
+L'importation et la compilation du socle amont sont validées par comparaison des arbres et par CI. Cela ne valide pas encore les moteurs vocaux créoles, la sécurité finale du contrôle Android, les performances sur le téléphone cible ni une release installable de production. Aucun APK n'a été publié et `main` n'a pas été modifiée.
