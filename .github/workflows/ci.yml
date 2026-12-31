@@ -9,8 +9,6 @@ on:
 permissions:
   contents: read
 
-env:
-
 # A newer push to the same branch replaces a build that is still running.
 concurrency:
   group: ci-${{ github.ref }}
