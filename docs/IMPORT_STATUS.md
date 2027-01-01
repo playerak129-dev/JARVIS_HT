@@ -18,9 +18,10 @@ Comparaison effectuée avec l'API Git Trees récursive pour les deux dépôts :
 
 ## Validation CI du code importé
 
-Workflow : https://github.com/playerak129-dev/JARVIS_HT/actions/runs/53028435070
+Dernière CI vérifiée : https://github.com/playerak129-dev/JARVIS_HT/actions/runs/53111375137 (commit `2951859e1ac9c720e2592ba81881556d7a486ad9`, 2027-01-01).
 
 - `assembleDebug` : **réussi**.
+- Artefact `jarvis-debug-apk` publié par la CI : [télécharger depuis GitHub Actions](https://github.com/playerak129-dev/JARVIS_HT/actions/runs/53111375137).
 - Vérification des APK et de leurs ABI : **réussie**.
 - Tests unitaires : **292 réussis, 0 échec, 0 erreur, 0 ignoré** (54 suites).
 - Lint : **36 avertissements, aucun échec bloquant**.
@@ -47,7 +48,7 @@ L'APK est un build debug du code amont importé. Ce n'est pas encore une version
 - [x] Faire réussir le build APK dans CI.
 - [x] Faire réussir les 292 tests unitaires.
 - [x] Exécuter lint et consigner ses 36 avertissements.
-- [ ] Examiner et corriger les avertissements lint pertinents avant une release.
+- [ ] Examiner et corriger les 36 avertissements lint pertinents avant une release.
 - [ ] Valider les bibliothèques natives et modèles de voix propres à JARVIS HT.
 - [ ] Tester l'APK sur un appareil Android réel.
 - [ ] Implémenter et valider l'adaptation créole et la politique d'autorisation JARVIS HT.
