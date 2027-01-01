@@ -63,7 +63,10 @@ object Setup {
         Item.VOICE -> Kokoro.isInstalled(context)
     }
 
-    fun remaining(context: Context) = Item.entries.filter { !isDone(context, it) }
+    fun remaining(context: Context) = Item.entries
+        // Legacy English speech/Kokoro downloads are not part of the supported Creole/French packs.
+        .filterNot { it == Item.SPEECH || it == Item.VOICE }
+        .filter { !isDone(context, it) }
 
     fun act(activity: Activity, item: Item) {
         when (item) {
