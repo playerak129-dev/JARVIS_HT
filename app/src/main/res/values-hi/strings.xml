@@ -97,7 +97,8 @@
     <string name="use_embedded_model">Jarvis में बना ऑन-डिवाइस मॉडल इस्तेमाल करें</string>
     <string name="allow_mobile_data_download">मोबाइल डेटा पर मॉडल डाउनलोड करने दें</string>
     <string name="download_embedded_model">ऑन-डिवाइस मॉडल डाउनलोड करें</string>
-    <string name="allow_contacts">संपर्क और कॉल की अनुमति दें</string>
+    <string name="allow_contacts">संपर्कों की अनुमति दें</string>
+    <string name="sensitive_actions_note">संदेश और कॉल के लिए फोन पर आपकी सीधी मंज़ूरी ज़रूरी है। भुगतान और डेटा मिटाने जैसी कार्रवाइयाँ स्वचालित नहीं हैं।</string>
     <string name="memories">यादें</string>
     <string name="mode_auto">अपने-आप</string>
     <string name="mode_online">ऑनलाइन</string>
