@@ -6,6 +6,9 @@ import org.apache.commons.compress.compressors.bzip2.BZip2CompressorOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -25,6 +28,55 @@ class ModelDownloaderTest {
             }
         }
         return f
+    }
+
+    @Test
+    fun sha256MatchesKnownDigest() {
+        val file = tmp.newFile("digest.bin").apply { writeText("abc") }
+        assertEquals(
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+            ModelDownloader.sha256(file),
+        )
+    }
+
+    @Test
+    fun resumesOnlyWithMatchingStrongEtag() {
+        MockWebServer().use { server ->
+            val etag = "\"" + "v1" + "\""
+            server.enqueue(MockResponse().setResponseCode(206).setHeader("ETag", etag)
+                .setHeader("Content-Range", "bytes 3-5/6").setBody("def"))
+            val url = server.url("/model").toString()
+            val file = tmp.newFile("partial.bin").apply { writeText("abc") }
+            val metadata = tmp.newFile("partial.meta").apply { writeText(url + "\n" + etag) }
+            ModelDownloader.downloadArchive(OkHttpClient(), url, file, metadata)
+            assertEquals("abcdef", file.readText())
+            assertFalse(metadata.exists())
+            val request = server.takeRequest()
+            assertEquals("bytes=3-", request.getHeader("Range"))
+            assertEquals(etag, request.getHeader("If-Range"))
+        }
+    }
+
+    @Test
+    fun restartsWhenServerIgnoresRange() {
+        MockWebServer().use { server ->
+            val oldTag = "\"" + "v1" + "\""
+            val newTag = "\"" + "v2" + "\""
+            server.enqueue(MockResponse().setResponseCode(200).setHeader("ETag", newTag).setBody("fresh-content"))
+            val url = server.url("/model").toString()
+            val file = tmp.newFile("partial.bin").apply { writeText("stale") }
+            val metadata = tmp.newFile("partial.meta").apply { writeText(url + "\n" + oldTag) }
+            ModelDownloader.downloadArchive(OkHttpClient(), url, file, metadata)
+            assertEquals("fresh-content", file.readText())
+            assertFalse(metadata.exists())
+            assertEquals("bytes=5-", server.takeRequest().getHeader("Range"))
+        }
+    }
+
+    @Test
+    fun rejectsWeakEtagsForResume() {
+        assertFalse(ModelDownloader.isStrongEtag("W/weak"))
+        assertTrue(ModelDownloader.isStrongEtag("\"" + "strong" + "\""))
     }
 
     @Test
