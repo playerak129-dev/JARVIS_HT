@@ -168,8 +168,6 @@ object ModelDownloader {
                 throw IOException("Downloaded archive SHA-256 mismatch")
             }
         }
-    }
-
         // A completed archive no longer needs resume metadata. Extraction failure must not
         // accidentally preserve a fully downloaded but unusable archive as a resumable partial.
         metadata.delete()
