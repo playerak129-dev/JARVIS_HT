@@ -1,6 +1,7 @@
 package com.jarvis.assistant
 
 import android.content.Context
+import android.os.Build
 import android.util.Base64
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -60,7 +61,19 @@ class SecretStore internal constructor(
         private const val NONCE_BYTES = 12
         private const val TAG_BITS = 128
 
+        // Robolectric does not implement the AndroidKeyStore provider. Keep a process-local test key
+        // only in its simulated runtime; real Android devices always use the hardware-backed/system Keystore.
+        @Volatile private var robolectricTestKey: SecretKey? = null
+
         private fun getOrCreateKeystoreKey(): SecretKey {
+            if (Build.FINGERPRINT.startsWith("robolectric", ignoreCase = true)) {
+                return robolectricTestKey ?: synchronized(this) {
+                    robolectricTestKey ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES)
+                        .apply { init(256) }
+                        .generateKey()
+                        .also { robolectricTestKey = it }
+                }
+            }
             val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
             (store.getKey(ALIAS, null) as? SecretKey)?.let { return it }
             val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
