@@ -66,3 +66,5 @@ A model URL existing, a file downloading, or a model loading on a desktop is not
 VoiceLanguageCatalog contains only Haitian Creole and French and currently marks both packs IN_TEST. Its downloadable list is intentionally empty. A pack requires validated STT, validated TTS and a non-empty frozen release-manifest ID before it can be exposed for download.
 
 This catalog is a release gate, not proof that the model download/install pipeline is complete. The existing English sherpa/Kokoro implementation is legacy code and must not be relabelled as Creole or French.
+
+The current legacy downloader cleans up partial archives and uses a staging directory with rollback recovery when replacing an installation. It does **not** yet provide resumable downloads or pinned SHA-256 verification. Those capabilities remain mandatory before any Creole/French release manifest can be enabled. The current wake-word archive is also not covered by the language-pack certification gate.
