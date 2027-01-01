@@ -286,11 +286,6 @@ class Settings(context: Context) {
         get() = prefs.getString("speech_lang", "en") ?: "en"
         set(v) = prefs.edit().putString("speech_lang", if (v == "hi") "hi" else "en").apply()
 
-    /** Ask before placing calls or sending messages. */
-    var confirmSensitive: Boolean
-        get() = prefs.getBoolean("confirm_sensitive", true)
-        set(v) = prefs.edit().putBoolean("confirm_sensitive", v).apply()
-
     /** Let cloud models see memories you asked Jarvis to keep. Off by default: memories stay on the phone. */
     var shareMemoryWithCloud: Boolean
         get() = prefs.getBoolean("share_memory_cloud", false)

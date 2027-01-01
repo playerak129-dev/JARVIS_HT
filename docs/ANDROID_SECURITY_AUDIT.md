@@ -10,7 +10,7 @@
 - `PhoneAgent` orchestre les outils du modèle.
 - `JarvisAccessibilityService` lit les éléments visibles, prend des captures d'écran si activées, effectue des clics, gestes et saisies.
 - `SensitiveActions` classe quelques libellés comme sensibles.
-- `Settings.confirmSensitive` est activé par défaut.
+- L’ancien réglage `Settings.confirmSensitive` a été supprimé : il ne permettait pas de désactiver les barrières de sécurité.
 - `PhoneAgent.userConfirmed` mémorise une réponse positive pendant la tâche.
 
 Le modèle ne réalise pas directement les gestes Android : il demande des outils à `PhoneAgent`, qui les exécute via le service d'accessibilité. C'est une séparation utile, mais les contrôles doivent être robustes indépendamment du modèle.

@@ -331,7 +331,7 @@ class PhoneAgent(
          * The fixed system prompt. It never contains the date, notes or memories, so it is identical on every request
          * and the local server can keep it in its prompt cache. [onPhone] selects a shorter version for small models.
          */
-        fun staticPrompt(onPhone: Boolean, confirmSensitive: Boolean = true): String {
+        fun staticPrompt(onPhone: Boolean): String {
             if (onPhone) {
                 return """
 You are Jarvis, an Android phone-control assistant. Do the user's spoken task with the tools, one action at a time.
