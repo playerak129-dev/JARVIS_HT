@@ -53,4 +53,23 @@ class ModelDownloaderTest {
         assertFalse(File(tmp.root.parentFile, "evil.txt").exists())
         assertTrue("existing install untouched", target.resolve("keep.txt").exists())
     }
+
+    @Test
+    fun recoversBackupAfterInterruptedDirectorySwap() {
+        val archive = tarBz2(
+            "model/" to null,
+            "model/new.bin" to "new",
+        )
+        val target = File(tmp.root, "kokoro")
+        val backup = File(tmp.root, "kokoro.old").apply {
+            mkdirs()
+            resolve("previous.bin").writeText("previous")
+        }
+
+        ModelDownloader.unpack(archive, target, ModelDownloader::openTarBz2)
+
+        assertEquals("new", target.resolve("new.bin").readText())
+        assertFalse("recovered backup is no longer needed", backup.exists())
+        assertFalse("staging directory cleaned up", File(tmp.root, "kokoro.new").exists())
+    }
 }
