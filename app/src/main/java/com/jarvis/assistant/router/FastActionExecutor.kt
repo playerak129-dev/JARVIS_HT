@@ -1,6 +1,5 @@
 package com.jarvis.assistant.router
 
-import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -461,16 +460,10 @@ class FastActionExecutor(
         }
         val number = ContactMatcher.bestNumber(contact) ?: return Result(true, false, "${contact.name} has no phone number saved.")
 
-        // A call is never placed on a guess: sound-alike matches are always confirmed, and so is everything else unless
-        // the user turned confirmations off. Without a way to ask, the dialer is opened instead of calling.
-        val weak = match.how in setOf("fuzzy", "sound", "prefix")
-        if (settings.confirmSensitive || weak) {
-            if (asker == null) return dialInstead(contact, number)
-            val answer = asker("Call ${ContactMatcher.describe(contact, number)} at ${number.number}?")
-            if (!SensitiveActions.isYes(answer)) return Result(true, true, "Okay, I won't call.")
-        }
+        // The app may resolve the contact and prepare the dialer, but never starts a call itself.
+        // The user reviews the number and presses the native Call button.
         if (!canAct()) return Result(true, false, "Task stopped.")
-        return placeCall(contact, number)
+        return dialInstead(contact, number)
     }
 
     private fun uriFor(n: PhoneNumber) = Uri.parse("tel:" + Uri.encode(n.number.filter { it.isDigit() || it == '+' }))
@@ -478,22 +471,6 @@ class FastActionExecutor(
     private fun dialInstead(contact: ContactEntry, number: PhoneNumber): Result {
         val ok = startIntent(Intent(Intent.ACTION_DIAL, uriFor(number)))
         return Result(true, ok, if (ok) "I opened the dialer with ${contact.name}'s number. Tap call to place it." else "I couldn't open the dialer.")
-    }
-
-    // CALL_PHONE is checked through ContactResolver.hasCallPermission() just below; lint cannot see through that.
-    @SuppressLint("MissingPermission")
-    private fun placeCall(contact: ContactEntry, number: PhoneNumber): Result {
-        if (!resolver.hasCallPermission()) {
-            askForPermissions()
-            val r = dialInstead(contact, number)
-            return r.copy(message = if (r.success) "I'm not allowed to place calls yet, so I opened the dialer with ${contact.name}'s number. Tap call." else r.message)
-        }
-        if (!startIntent(Intent(Intent.ACTION_CALL, uriFor(number)))) return Result(true, false, "I couldn't start the call to ${contact.name}.")
-        if (!resolver.hasPhoneStatePermission()) {
-            return Result(true, true, "I've asked Android to call ${contact.name}. I can't confirm that it connected.", irreversible = true)
-        }
-        return if (waitUntil(7_000) { resolver.inCall() }) Result(true, true, "Calling ${contact.name}.", irreversible = true)
-        else Result(true, false, "I asked Android to call ${contact.name}, but the call didn't start.", irreversible = true)
     }
 
     // ---- Things Jarvis can answer itself ----

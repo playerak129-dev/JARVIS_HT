@@ -8,8 +8,7 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 
 /**
- * A see-through screen that shows Android's permission dialog for contacts and calling, then closes. Jarvis opens it
- * the first time you ask it to call someone, and the "Allow contacts and calling" button in Settings opens it too.
+ * A see-through screen that requests contacts access so Jarvis can resolve a name before opening the native dialer.
  */
 class PermissionActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,12 +27,8 @@ class PermissionActivity : Activity() {
         private const val EXTRA_PERMISSIONS = "permissions"
         private const val REQUEST = 41
 
-        /** Contacts to find the person, call to place the call, phone state to confirm that the call started. */
-        val DEFAULT_PERMISSIONS = arrayOf(
-            Manifest.permission.READ_CONTACTS,
-            Manifest.permission.CALL_PHONE,
-            Manifest.permission.READ_PHONE_STATE,
-        )
+        /** Only contacts access is needed; the user places calls in Android's own dialer. */
+        val DEFAULT_PERMISSIONS = arrayOf(Manifest.permission.READ_CONTACTS)
 
         fun intent(context: Context): Intent = Intent(context, PermissionActivity::class.java)
             .putExtra(EXTRA_PERMISSIONS, DEFAULT_PERMISSIONS)

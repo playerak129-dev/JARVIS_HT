@@ -18,8 +18,6 @@
     <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
     <!-- "Call Rahul": find the contact, place the call, and confirm the call started -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <uses-permission android:name="android.permission.CALL_PHONE" />
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
 
     <!-- Lets open_app see every launchable app on Android 11+ -->
     <queries>
