@@ -23,7 +23,7 @@ class SensitiveActionsTest {
     }
 
     @Test fun haitianCreoleAndFrenchSensitiveLabelsNeedConfirmation() {
-        for (label in listOf("Envoyer", "Appeler", "Payer", "Transférer", "Supprimer", "Voye mesaj", "Rele", "Peye", "Efase", "Achte", "Pibliye", "Pataje", "Reponn")) {
+        for (label in listOf("Envoyer", "Button: Envoyer", "Appeler", "Payer", "Transférer", "Supprimer", "Voye mesaj", "Rele", "Peye", "Efase", "Achte", "Pibliye", "Pataje", "Reponn")) {
             assertTrue(label, SensitiveActions.needsConfirmation(label))
         }
     }

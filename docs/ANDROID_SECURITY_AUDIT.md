@@ -155,3 +155,17 @@ Cette revue est une lecture statique du code. Les risques listés sont des concl
 - Les captures d'écran sont désactivées par défaut ; l'utilisateur doit les activer explicitement.
 
 Ces changements sont un durcissement partiel, pas une politique d'autorisation complète. Le booléen de confirmation générique `userConfirmed` reste un risque majeur : il n'est pas lié au destinataire, au contenu ou à l'action exacte. Il doit être remplacé avant d'activer des actions externes en alpha.
+
+
+## 9. Correctifs vérifiés dans la branche dev — 2027-01-01
+
+- Les captures d'écran sont désactivées par défaut.
+- `tapByText` ne transforme plus l'ordre de navigation en confirmation d'une action sensible.
+- `PhoneAgent` ne réutilise plus un « oui » vocal comme autorisation persistante. Les taps sensibles par identifiant attendent désormais l'appui physique de l'utilisateur dans le service d'accessibilité ; les taps par coordonnées sur une cible sensible ou non identifiée sont bloqués.
+- Les appuis longs sont bloqués pour l'agent. La touche Entrée n'est acceptée que pour un champ reconnu comme recherche.
+- `ActionPolicy` centralise la décision : libellé absent = blocage ; contrôle sensible = revue physique ; contrôle ordinaire étiqueté = automatisation permise.
+- La détection couvre des libellés fréquents en anglais, français et créole haïtien, même si le mot sensible n'est pas au début du libellé.
+- Le chemin rapide d'appel ne lance plus `ACTION_CALL` : il prépare le composeur natif et laisse l'utilisateur appuyer lui-même sur Appeler.
+- Les permissions `CALL_PHONE` et `READ_PHONE_STATE` ont été retirées du manifeste ; seul l'accès aux contacts est conservé pour la résolution de nom.
+
+Limites restantes : la classification reste lexicale et ne comprend pas parfaitement le contexte d'un écran. Un bouton mal étiqueté ou un libellé générique (« OK », « Continue ») peut masquer un effet externe. Les chemins d'actions directes supplémentaires et les applications spécifiques doivent encore être audités. Les actions financières, destructives et de sécurité restent interdites à l'automatisation alpha.
