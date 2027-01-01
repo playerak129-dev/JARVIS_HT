@@ -86,8 +86,20 @@ data class ProviderConfig(
     internal val runtimeClient: OkHttpClient? = null,
 )
 
-class Settings(context: Context) {
+class Settings(context: Context, private val secretStore: SecretStore = SecretStore(context.applicationContext)) {
     private val prefs = context.applicationContext.getSharedPreferences("jarvis", Context.MODE_PRIVATE)
+
+    /** Reads a secret from Android Keystore storage, migrating it from the old plaintext preference if present. */
+    private fun readSecret(name: String, legacyPreference: String): String {
+        val encrypted = secretStore.get(name)
+        if (encrypted.isNotBlank()) return encrypted
+        val legacy = prefs.getString(legacyPreference, "").orEmpty()
+        if (legacy.isNotBlank()) {
+            secretStore.put(name, legacy)
+            prefs.edit().remove(legacyPreference).apply()
+        }
+        return legacy
+    }
 
     var maxSteps: Int
         get() = prefs.getInt("max_steps", 40)
@@ -160,7 +172,16 @@ class Settings(context: Context) {
     fun profiles(): List<ModelProfile> {
         migrateLegacyProvider()
         val arr = JSONArray(prefs.getString("profiles", "[]"))
-        return (0 until arr.length()).map { ModelProfile.fromJson(arr.getJSONObject(it)) }
+        var migratedPlaintext = false
+        val result = (0 until arr.length()).map { index ->
+            val profile = ModelProfile.fromJson(arr.getJSONObject(index))
+            val encrypted = secretStore.get("model:${profile.id}")
+            val key = if (encrypted.isNotBlank()) encrypted else profile.apiKey
+            if (encrypted.isBlank() && profile.apiKey.isNotBlank()) migratedPlaintext = true
+            profile.copy(apiKey = key)
+        }
+        if (migratedPlaintext) writeProfiles(result)
+        return result
     }
 
     var primaryId: String?
@@ -189,8 +210,14 @@ class Settings(context: Context) {
         if (prefs.getString("primary", null) == id) primaryId = profiles().firstOrNull()?.id
     }
 
-    private fun writeProfiles(list: List<ModelProfile>) =
-        prefs.edit().putString("profiles", JSONArray(list.map { it.toJson() }).toString()).apply()
+    private fun writeProfiles(list: List<ModelProfile>) {
+        val safeProfiles = list.map { profile ->
+            secretStore.put("model:${profile.id}", profile.apiKey)
+            // API keys live only in the Keystore-encrypted store, never in the JSON preferences.
+            profile.toJson().put("key", "")
+        }
+        prefs.edit().putString("profiles", JSONArray(safeProfiles).toString()).apply()
+    }
 
     /** Earlier versions stored one setting per provider; turn any that were filled in into profiles. */
     private fun migrateLegacyProvider() {
@@ -206,10 +233,11 @@ class Settings(context: Context) {
             )
         }
         val legacyPrimary = prefs.getString("provider", null)
-        prefs.edit()
-            .putString("profiles", JSONArray(migrated.map { it.toJson() }).toString())
+        writeProfiles(migrated)
+        val editor = prefs.edit()
             .putString("primary", migrated.firstOrNull { it.providerId == legacyPrimary }?.id ?: migrated.firstOrNull()?.id)
-            .apply()
+        PROVIDERS.forEach { editor.remove("p.${it.id}.key") }
+        editor.apply()
     }
 
     // ---- Voice ----
@@ -236,7 +264,7 @@ class Settings(context: Context) {
         val preset = CLOUD_VOICES.first { it.id == id }
         return CloudVoiceConfig(
             id = id,
-            apiKey = prefs.getString("tts_${id}_key", "")!!.ifEmpty {
+            apiKey = readSecret("voice:${id}", "tts_${id}_key").ifEmpty {
                 when (id) {
                     "openai" -> keyFromModels("openai")
                     "gemini" -> keyFromModels("gemini")
@@ -250,8 +278,9 @@ class Settings(context: Context) {
     }
 
     fun saveCloudVoice(c: CloudVoiceConfig) {
+        secretStore.put("voice:${c.id}", c.apiKey.trim())
         prefs.edit()
-            .putString("tts_${c.id}_key", c.apiKey.trim())
+            .remove("tts_${c.id}_key")
             .putString("tts_${c.id}_model", c.model.trim())
             .putString("tts_${c.id}_voice", c.voice.trim())
             .putString("tts_${c.id}_url", c.baseUrl.trim().trimEnd('/'))
@@ -327,8 +356,11 @@ class Settings(context: Context) {
 
     /** Random key the app uses to talk to its own model server; no other app knows it. */
     var runtimeApiKey: String
-        get() = prefs.getString("runtime_key", "") ?: ""
-        set(v) = prefs.edit().putString("runtime_key", v).apply()
+        get() = readSecret("runtime_api_key", "runtime_key")
+        set(v) {
+            secretStore.put("runtime_api_key", v)
+            prefs.edit().remove("runtime_key").apply()
+        }
 
     /** Minutes without a request before the model is unloaded to free about 1 GB of memory. 0 = keep it loaded. */
     var runtimeKeepWarmMinutes: Int
