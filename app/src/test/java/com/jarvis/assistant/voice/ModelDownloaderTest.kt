@@ -74,6 +74,64 @@ class ModelDownloaderTest {
     }
 
     @Test
+    fun retriesFromZeroAfterRangeNotSatisfiable() {
+        MockWebServer().use { server ->
+            val etag = "\"v1\""
+            server.enqueue(MockResponse().setResponseCode(416))
+            server.enqueue(MockResponse().setResponseCode(200).setHeader("ETag", etag).setBody("complete"))
+            val url = server.url("/model").toString()
+            val file = tmp.newFile("partial.bin").apply { writeText("stale-partial") }
+            val metadata = tmp.newFile("partial.meta").apply { writeText(url + "\\n" + etag) }
+
+            ModelDownloader.downloadArchive(OkHttpClient(), url, file, metadata)
+
+            assertEquals("complete", file.readText())
+            assertFalse(metadata.exists())
+            assertEquals("bytes=13-", server.takeRequest().getHeader("Range"))
+            assertEquals(null, server.takeRequest().getHeader("Range"))
+        }
+    }
+
+    @Test
+    fun deletesArchiveWhenExpectedChecksumDoesNotMatch() {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(200).setBody("not-the-expected-content"))
+            val url = server.url("/model").toString()
+            val file = tmp.newFile("archive.bin")
+            val metadata = tmp.newFile("archive.meta")
+
+            val failure = runCatching {
+                ModelDownloader.downloadArchive(
+                    OkHttpClient(), url, file, metadata, expectedSha256 = "0".repeat(64),
+                )
+            }.exceptionOrNull()
+
+            assertTrue(failure is java.io.IOException)
+            assertFalse("mismatched archive removed", file.exists())
+            assertFalse("resume metadata removed", metadata.exists())
+        }
+    }
+
+    @Test
+    fun rejectsMalformedExpectedChecksumBeforeNetworkRequest() {
+        MockWebServer().use { server ->
+            val url = server.url("/model").toString()
+            val file = tmp.newFile("archive.bin")
+            val metadata = tmp.newFile("archive.meta")
+
+            val failure = runCatching {
+                ModelDownloader.downloadArchive(
+                    OkHttpClient(), url, file, metadata, expectedSha256 = "not-a-digest",
+                )
+            }.exceptionOrNull()
+
+            assertTrue(failure is IllegalArgumentException)
+            assertEquals(0, server.requestCount)
+            assertFalse(file.exists())
+        }
+    }
+
+    @Test
     fun rejectsWeakEtagsForResume() {
         assertFalse(ModelDownloader.isStrongEtag("W/weak"))
         assertTrue(ModelDownloader.isStrongEtag("\"" + "strong" + "\""))
