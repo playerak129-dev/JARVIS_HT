@@ -7,6 +7,7 @@ import org.apache.commons.compress.archivers.ArchiveInputStream
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.net.ProtocolException
@@ -129,7 +130,7 @@ object ModelDownloader {
                             ?: -1L
                     } else body.contentLength()
                     body.byteStream().use { input ->
-                        file.outputStream(append = response.code == 206).use { out ->
+                        FileOutputStream(file, response.code == 206).use { out ->
                             val buffer = ByteArray(64 * 1024)
                             var received = offset
                             var last = -1
