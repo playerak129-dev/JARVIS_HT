@@ -93,6 +93,27 @@ class ModelDownloaderTest {
     }
 
     @Test
+    fun rejectsInvalidContentRangeAndDiscardsPartialArchive() {
+        MockWebServer().use { server ->
+            val etag = "\"v1\""
+            server.enqueue(MockResponse().setResponseCode(206).setHeader("ETag", etag)
+                .setHeader("Content-Range", "bytes 2-5/6").setBody("cdef"))
+            val url = server.url("/model").toString()
+            val file = tmp.newFile("partial.bin").apply { writeText("ab") }
+            val metadata = tmp.newFile("partial.meta").apply { writeText(url + "\\n" + etag) }
+
+            val failure = runCatching {
+                ModelDownloader.downloadArchive(OkHttpClient(), url, file, metadata)
+            }.exceptionOrNull()
+
+            assertTrue(failure is java.net.ProtocolException)
+            assertFalse(file.exists())
+            assertFalse(metadata.exists())
+            assertEquals("bytes=2-", server.takeRequest().getHeader("Range"))
+        }
+    }
+
+    @Test
     fun deletesArchiveWhenExpectedChecksumDoesNotMatch() {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setResponseCode(200).setBody("not-the-expected-content"))
