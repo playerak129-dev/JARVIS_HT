@@ -170,6 +170,11 @@ object ModelDownloader {
         }
     }
 
+        // A completed archive no longer needs resume metadata. Extraction failure must not
+        // accidentally preserve a fully downloaded but unusable archive as a resumable partial.
+        metadata.delete()
+    }
+
     internal fun isStrongEtag(etag: String): Boolean =
         etag.isNotBlank() && !etag.startsWith("W/") && etag.startsWith("\\"") && etag.endsWith("\\"")
 
