@@ -116,7 +116,7 @@ object ModelDownloader {
                         // Server ignored Range or the entity changed: replace, never append.
                         offset = 0L
                         validator = response.header("ETag")?.takeIf(::isStrongEtag)
-                        if (validator != null) metadata.writeText("$url\\n$validator")
+                        if (validator != null) metadata.writeText("$url\n$validator")
                         else metadata.delete()
                     } else {
                         throw IOException("Download failed: HTTP ${response.code}")
