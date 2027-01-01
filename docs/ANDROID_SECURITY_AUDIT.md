@@ -137,14 +137,13 @@ Avant d'activer le contrôle téléphone :
 
 ## 7. État de validation
 
-Cette revue est une lecture statique du code. Les risques listés sont des conclusions de revue, pas des vulnérabilités confirmées par exploitation ou test sur appareil.
+Cette revue est une lecture statique du code. Les risques listés sont des conclusions de revue, pas des vulnérabilités confirmées par exploitation ou test sur appareil. Aucun correctif n'a encore été appliqué au code source.
 
 - [x] Parcours principal du contrôle Android repéré.
 - [x] Logique de confirmation inspectée.
 - [x] Risques et priorités documentés.
-- [x] Politique de décision centralisée pour les taps ordinaires, sensibles et par coordonnées.
-- [x] Confirmations vocales non réutilisables comme autorisation d'une action ultérieure.
-- [x] Tests unitaires de classification des libellés sensibles en anglais, français et créole ajoutés.
+- [ ] Politique `ActionPolicy` implémentée.
+- [ ] Tests automatisés de sécurité ajoutés et exécutés.
 - [ ] Contrôle d'accessibilité testé sur appareil réel.
 
 
@@ -156,16 +155,3 @@ Cette revue est une lecture statique du code. Les risques listés sont des concl
 - Les captures d'écran sont désactivées par défaut ; l'utilisateur doit les activer explicitement.
 
 Ces changements sont un durcissement partiel, pas une politique d'autorisation complète. Le booléen de confirmation générique `userConfirmed` reste un risque majeur : il n'est pas lié au destinataire, au contenu ou à l'action exacte. Il doit être remplacé avant d'activer des actions externes en alpha.
-
-
-## 9. Barrière de sécurité renforcée — 2027-01-01
-
-- Ajout de `ActionPolicy` : libellé vide = blocage ; contrôle sensible = revue physique ; contrôle clairement non sensible = automatisation permise.
-- Les taps sensibles par identifiant passent par l'attente de l'appui physique de l'utilisateur dans le service d'accessibilité. Le modèle ne peut plus les autoriser avec un simple « oui » vocal.
-- Les taps par coordonnées sur un contrôle sensible ou non identifié sont bloqués et renvoyés à l'utilisateur.
-- `type_text` ne reçoit plus de confirmation globale ; la touche Entrée reste autorisée uniquement pour les champs reconnus comme recherche par le service.
-- Les réponses à `ask_user` ne sont plus transformées en autorisation persistante.
-- Le prompt interdit explicitement de contourner la barrière avec une autre action ou un autre geste.
-- La détection lexicale couvre maintenant des libellés fréquents en anglais, français et créole haïtien.
-
-Limites restantes : une application peut présenter un contrôle mal étiqueté ou un bouton générique dont le texte ne révèle pas l'effet. Les actions via des API directes d'applications et les chemins hors PhoneAgent doivent encore être audités. Les actions financières, destructives et de sécurité restent interdites à l'automatisation dans l'alpha.
