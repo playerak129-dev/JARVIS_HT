@@ -22,6 +22,12 @@ class SensitiveActionsTest {
         for (a in listOf(null, "", "no", "no don't send it", "yes no wait", "maybe", "nahi", "नहीं", "hmm let me think")) assertFalse(a.toString(), SensitiveActions.isYes(a))
     }
 
+    @Test fun haitianCreoleAndFrenchSensitiveLabelsNeedConfirmation() {
+        for (label in listOf("Envoyer", "Appeler", "Payer", "Transférer", "Supprimer", "Voye mesaj", "Rele", "Peye", "Efase", "Achte", "Pibliye", "Pataje", "Reponn")) {
+            assertTrue(label, SensitiveActions.needsConfirmation(label))
+        }
+    }
+
     @Test fun searchBoxesAreRecognised() {
         for (t in listOf("com.google.android.youtube:id/search_edit_text", "Search YouTube", "खोजें")) assertTrue(t, SensitiveActions.looksLikeSearch(t))
         for (t in listOf("com.whatsapp:id/entry", "Message", "Type a message")) assertFalse(t, SensitiveActions.looksLikeSearch(t))
