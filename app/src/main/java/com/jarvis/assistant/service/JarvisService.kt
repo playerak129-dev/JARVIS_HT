@@ -383,6 +383,8 @@ class JarvisService : Service() {
 
     private fun onWakeWord() {
         if (destroyed) return
+        // Start loading the selected on-device voice while the user is speaking, not after listening ends.
+        speaker.warmUp()
         if (state != State.LISTENING_COMMAND) {
             trace.begin("wake")
             warmLocalModel()
