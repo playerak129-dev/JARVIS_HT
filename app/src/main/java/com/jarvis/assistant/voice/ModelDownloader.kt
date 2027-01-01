@@ -96,6 +96,10 @@ object ModelDownloader {
             }
 
             // Keep the previous installation recoverable until the new directory is in place.
+            // Recover a previous install if the process was killed between the two directory renames.
+            if (!target.exists() && backup.exists() && !backup.renameTo(target)) {
+                throw IOException("Could not restore previous model")
+            }
             if (backup.exists() && !backup.deleteRecursively()) {
                 throw IOException("Could not clear previous model backup")
             }
@@ -109,10 +113,7 @@ object ModelDownloader {
                 }
                 throw IOException("Could not install model")
             }
-            if (backup.exists() && !backup.deleteRecursively()) {
-                // The new model is already installed; a stale backup is safe to remove on next install.
-                backup.deleteOnExit()
-            }
+            // If cleanup fails, keep the backup. The next install will remove it after recovery checks.
         } finally {
             staging.deleteRecursively()
             if (!target.exists() && backup.exists()) backup.renameTo(target)
