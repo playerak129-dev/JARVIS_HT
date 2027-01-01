@@ -51,10 +51,6 @@ object AssistantSection {
             langHint.setText(langText(lang))
         }
 
-        view.findViewById<MaterialSwitch>(R.id.confirmSwitch).apply {
-            isChecked = settings.confirmSensitive
-            setOnCheckedChangeListener { _, checked -> settings.confirmSensitive = checked }
-        }
         view.findViewById<MaterialSwitch>(R.id.shareMemorySwitch).apply {
             isChecked = settings.shareMemoryWithCloud
             setOnCheckedChangeListener { _, checked -> settings.shareMemoryWithCloud = checked }
