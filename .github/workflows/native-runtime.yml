@@ -1,0 +1,70 @@
+name: Native Android runtime
+
+on:
+  push:
+    branches: [dev]
+    paths:
+      - "scripts/build-llama-android.sh"
+      - "app/src/main/java/com/jarvis/assistant/runtime/**"
+      - ".github/workflows/native-runtime.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-runtime-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  arm64:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Android NDK
+        run: |
+          ndk="${ANDROID_NDK_HOME:-${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_ROOT:-}}}"
+          test -f "$ndk/build/cmake/android.toolchain.cmake"
+          echo "Using Android NDK at $ndk"
+
+      - name: Cache ARM64 llama-server
+        id: llama-cache
+        uses: actions/cache@v4
+        with:
+          path: app/src/main/jniLibs/arm64-v8a/libllama_server.so
+          key: llama-server-arm64-b12099-${{ hashFiles('scripts/build-llama-android.sh') }}
+
+      - name: Cross-compile llama-server for Android ARM64
+        if: steps.llama-cache.outputs.cache-hit != 'true'
+        run: |
+          LLAMA_CPP_REF=b12099 bash scripts/build-llama-android.sh arm64-v8a
+
+      - name: Verify Android ELF architecture
+        run: |
+          binary=app/src/main/jniLibs/arm64-v8a/libllama_server.so
+          test -s "$binary"
+          readelf -h "$binary" | grep -E 'Machine:.*AArch64'
+          test -x "$binary"
+
+      - name: Build APK with embedded ARM64 runtime
+        run: |
+          bash ./gradlew assembleDebug
+          python3 - <<'PY'
+          import glob, zipfile
+          apks = glob.glob("app/build/outputs/apk/debug/*arm64-v8a*.apk")
+          if len(apks) != 1:
+              raise SystemExit(f"Expected one ARM64 APK, found: {apks}")
+          with zipfile.ZipFile(apks[0]) as apk:
+              names = apk.namelist()
+              matches = [n for n in names if n == "lib/arm64-v8a/libllama_server.so"]
+              if len(matches) != 1:
+                  raise SystemExit("Embedded ARM64 llama-server is missing from the APK")
+          print(f"Verified {apks[0]} contains the ARM64 llama-server")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-debug-arm64-with-runtime
+          path: app/build/outputs/apk/debug/*arm64-v8a*.apk
