@@ -8,7 +8,9 @@
 - **STT prioritaire à prototyper : Oswald-ASR-0.6-V2-GGUF**, sous réserve d'un test audio bout en bout sur le binaire Android ARM64 actuellement épinglé.
 - **TTS prioritaire à prototyper : Fatiman-TTS-v2-onnx**, sous réserve d'un test de chargement ONNX, des opérateurs quantifiés et de la mémoire Android.
 - **Ne pas activer le créole dans les paramètres utilisateur** tant que reconnaissance, synthèse, interruptions, commandes et tests natifs ne sont pas validés.
-- Ne pas télécharger automatiquement ces modèles au premier lancement. Ils doivent rester des modules optionnels, téléchargés à la demande et supprimables.
+- Garder l'APK léger et télécharger les modules vocaux pendant la configuration initiale, uniquement après choix de langue.
+- Ne proposer aucun téléchargement tant que le pack complet (STT + TTS) n'est pas certifié par la porte de validation décrite dans [VOICE_MODEL_RELEASE_GATE.md](VOICE_MODEL_RELEASE_GATE.md).
+- Le catalogue actuel bloque volontairement les packs créole et français : ils restent en test.
 
 ## 1. Reconnaissance vocale — Oswald-ASR-0.6-V2
 
@@ -89,6 +91,12 @@ Ne pas supposer que l'AAR sherpa-onnx déjà présent fournit automatiquement un
 - Ne pas embarquer avant clarification de licence et test d'inférence.
 
 ## 4. Architecture proposée
+
+L'architecture produit retenue est hybride : interface, orchestration, sécurité et gestion des permissions dans l'APK ; moteurs et poids vocaux en modules téléchargeables à la configuration. Les modules doivent être versionnés, vérifiés par SHA-256, installés atomiquement dans le stockage privé et supprimables. Le mode texte doit rester utilisable sans télécharger de moteur vocal.
+
+Le catalogue de sortie ne doit exposer qu'Haïtien et Français. Un pack n'est visible et téléchargeable que lorsque ses deux moteurs STT et TTS sont VALIDATED et qu'un manifeste de version est figé. Voir [VOICE_MODEL_RELEASE_GATE.md](VOICE_MODEL_RELEASE_GATE.md).
+
+
 
 - Garder sherpa-onnx pour le mot d'activation et le chemin anglais existant.
 - Ajouter une interface STT indépendante, avec un moteur Kreyòl optionnel Oswald.
