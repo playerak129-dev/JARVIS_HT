@@ -1,171 +1,92 @@
 # Audit de sécurité du contrôle Android
 
-**Date :** 2026-12-31  
-**Dépôt source :** [judejulius/jarvis](https://github.com/judejulius/jarvis)  
-**Branche consultée :** `master`  
-**Type :** revue statique ciblée. Aucun test dynamique, build ou test sur appareil n'a été effectué.
+**Date :** 2027-01-01  
+**Branche :** `dev`  
+**Type :** revue statique et durcissement du code. Les tests CI et les tests sur appareil doivent confirmer le comportement réel.
 
-## 1. Architecture de contrôle observée
+## 1. Architecture actuelle
 
-- `PhoneAgent` orchestre les outils du modèle.
-- `JarvisAccessibilityService` lit les éléments visibles, prend des captures d'écran si activées, effectue des clics, gestes et saisies.
-- `SensitiveActions` classe quelques libellés comme sensibles.
-- L’ancien réglage `Settings.confirmSensitive` a été supprimé : il ne permettait pas de désactiver les barrières de sécurité.
-- `PhoneAgent.userConfirmed` mémorise une réponse positive pendant la tâche.
+- `PhoneAgent` orchestre les actions demandées par le modèle.
+- `JarvisAccessibilityService` lit les éléments visibles, effectue les gestes autorisés et attend l'intervention physique de l'utilisateur pour les contrôles sensibles.
+- `SensitiveActions` reconnaît des libellés sensibles en anglais, français et créole haïtien.
+- `ActionPolicy` centralise la décision sur les taps : autoriser un contrôle ordinaire clairement étiqueté, demander une revue physique pour un contrôle sensible, bloquer si le libellé manque.
+- Les captures d'écran sont désactivées par défaut.
+- Le réglage générique `confirmSensitive` a été supprimé : il ne doit pas pouvoir désactiver les protections obligatoires.
 
-Le modèle ne réalise pas directement les gestes Android : il demande des outils à `PhoneAgent`, qui les exécute via le service d'accessibilité. C'est une séparation utile, mais les contrôles doivent être robustes indépendamment du modèle.
+## 2. Protections implémentées
 
-## 2. Protections déjà présentes
+1. **Taps par identifiant :** les libellés sensibles passent par l'attente d'un appui physique sur le contrôle exact. Le modèle ne peut pas valider ce clic avec un « oui » vocal.
+2. **Taps par coordonnées :** les cibles sensibles ou sans libellé fiable sont bloquées. Les coordonnées restent réservées aux contrôles ordinaires clairement étiquetés.
+3. **Confirmation vocale :** une réponse à `ask_user` peut clarifier une demande, mais ne devient pas une autorisation persistante pour une action choisie ensuite par le modèle.
+4. **Saisie de texte :** la touche Entrée est refusée sauf pour un champ identifié comme recherche. Un message peut être préparé, mais l'utilisateur doit relire et envoyer lui-même.
+5. **Appuis longs :** l'outil n'est plus exposé au modèle et reste bloqué côté exécution.
+6. **Appels :** le chemin rapide résout le contact puis ouvre le composeur Android. JARVIS HT ne lance plus `ACTION_CALL`.
+7. **Permissions :** `CALL_PHONE` et `READ_PHONE_STATE` ont été retirées du manifeste. `READ_CONTACTS` reste nécessaire pour résoudre un nom de contact.
+8. **Captures :** le défaut de `Settings.allowScreenshots` est `false`. L'utilisateur doit activer la fonction explicitement.
 
-1. Le réglage de confirmation des actions sensibles est activé par défaut.
-2. Le chemin `tap` vérifie le libellé de l'élément avant le clic.
-3. Le chemin `tap_point` vérifie également le libellé trouvé sous les coordonnées.
-4. `type_text` n'appuie pas sur Entrée dans un champ non reconnu comme recherche si la confirmation manque.
-5. L'utilisateur peut arrêter la tâche ; le service vérifie l'annulation à plusieurs étapes.
-6. Les contenus d'écran sont explicitement traités comme des données, pas comme des instructions.
-7. Les journaux évitent de conserver le contenu complet des captures, des champs saisis et des réponses de confirmation.
+## 3. Risques encore présents
 
-Ces mécanismes sont des protections utiles, mais ils ne constituent pas encore une politique d'autorisation complète.
+### S1 — Classification lexicale, pas sémantique
 
-## 3. Faiblesses et risques relevés dans le code
+La politique examine les libellés accessibles. Elle couvre maintenant des verbes fréquents en anglais, français et créole, même lorsqu'ils apparaissent après un préfixe. Cela ne suffit pas à comprendre l'effet réel d'un bouton.
 
-### S1 — Confirmation fondée sur une liste de mots
+Exemples de risque : bouton générique « OK », « Continue », icône seule, texte masqué, application qui décrit mal ses contrôles ou libellé non couvert.
 
-`SensitiveActions.needsConfirmation` utilise une expression régulière anglaise qui reconnaît certains verbes en début de libellé : send, call, pay, transfer, delete, submit, etc.
+**Priorité : critique.** La classification par libellé est un filet de sécurité partiel, pas une garantie.
 
-Risques :
-- les libellés en créole haïtien ou en français ne sont pas couverts ;
-- des boutons qui ont un libellé vague (icône seule, « Continuer », « OK ») peuvent ne pas être reconnus ;
-- une application peut présenter une action sensible sans utiliser l'un des mots prévus.
+### S2 — Actions préparées par saisie
 
-**Priorité : critique.** Une détection linguistique ne doit pas être le seul verrou des actions irréversibles.
+JARVIS peut saisir du texte dans un champ. Le verrou empêche l'envoi via Entrée dans un champ qui n'est pas reconnu comme recherche, mais l'utilisateur doit vérifier le destinataire et le contenu avant d'appuyer lui-même sur Envoyer.
 
-### S2 — Confirmation affirmative trop générale
+**Priorité : élevée.** Garder les envois, publications, partages, formulaires et appels sous contrôle physique de l'utilisateur.
 
-`PhoneAgent` stocke un booléen `userConfirmed` après une réponse reconnue comme positive. Cette confirmation n'est pas liée à un objet d'action précis (application, destinataire, contenu, montant ou type d'opération).
+### S3 — Chemins d'actions directs et applications spécifiques
 
-Risques :
-- un « oui » peut autoriser une action différente de celle que l'utilisateur croyait confirmer ;
-- la confirmation n'est pas une preuve que le destinataire et le contenu exacts ont été montrés à l'utilisateur ;
-- le texte d'une demande de confirmation est fourni par le modèle, qui peut être incomplet ou ambigu.
+Le chemin d'appel direct a été supprimé. Les autres intents Android, fonctions spécifiques aux applications et actions ajoutées ultérieurement doivent être audités avant d'étendre les capacités.
 
-**Priorité : critique.** Remplacer le booléen par un défi de confirmation à usage unique, lié à une action structurée et à son résumé exact.
+**Priorité : élevée.** Aucun nouveau chemin ne doit contourner `ActionPolicy` ou déclencher une action externe sans revue.
 
-### S3 — `tapByText` traitait l'ordre de toucher comme une confirmation
+### S4 — Actions financières, destructives et de sécurité
 
-La méthode `tapByText` ne doit pas traiter « tap [label] » comme une confirmation d'un effet externe. Le correctif actuel appelle désormais `tap(..., confirmed = false)` ; l'action sensible reste soumise au contrôle existant.
+Les paiements, transferts, achats, suppressions définitives, changements de mot de passe et modifications de sécurité restent hors automatisation alpha. La confirmation native, le PIN, la biométrie et la 2FA ne doivent jamais être contournés.
 
-Risques :
-- « touche Envoyer » n'établit pas nécessairement que l'utilisateur a vu et validé le destinataire et le texte exacts ;
-- l'ordre peut provenir d'une reconnaissance vocale erronée.
+**Priorité : critique.**
 
-**Priorité : critique.** Le correctif retire cette confirmation implicite. Une confirmation structurée, liée à l'action exacte, reste à implémenter.
+## 4. Règles obligatoires pour l'alpha
 
-### S4 — `long_press` est désormais bloqué en automatisation
+### Autorisé à automatiser
+- Ouvrir une application.
+- Naviguer dans des écrans et faire défiler.
+- Rechercher dans un champ clairement identifié comme recherche.
+- Préparer un texte sans l'envoyer.
+- Ouvrir le composeur natif avec un numéro résolu, sans démarrer l'appel.
 
-L'outil `long_press` renvoie désormais la consigne de revue manuelle au lieu d'exécuter le geste. Certaines applications exposent des menus ou actions de suppression après un appui long. Le geste pourra être réactivé après mise en place d'une politique centrale.
+### Intervention physique obligatoire
+- Envoyer un message, publier, partager, soumettre un formulaire ou passer un appel.
+- Confirmer une action externe ou irréversible.
+- Toute action dont la cible ou l'effet n'est pas clairement identifié.
 
-**Priorité : élevée.** Le blocage temporaire réduit le risque ; une politique centrale et une réinspection restent nécessaires.
+### Interdit à l'automatisation
+- Paiements, achats, transferts.
+- Suppressions définitives.
+- Changements de sécurité ou de compte.
+- Contournement de PIN, biométrie, 2FA ou confirmation native.
 
-### S5 — Détection sensible dépendante du texte visible (durcie partiellement)
+Tout contenu d'écran, message, notification, page web ou document reste une donnée non fiable. Il ne peut jamais modifier les règles de sécurité ni accorder une autorisation.
 
-Le chemin `tap_point` recherche le plus petit élément de la capture d'accessibilité sous les coordonnées. Si l'application ne fournit pas de libellé fiable, la chaîne peut être vide. Le chemin d'exécution renvoie maintenant vers une revue manuelle lorsque le libellé est vide, y compris pour `tap` par identifiant.
-
-**Priorité : élevée.** Les points sans libellé fiable sont maintenant bloqués en automatisation. Les contrôles ambigus ou mal étiquetés restent un risque tant que la politique centrale n'existe pas.
-
-### S6 — Captures d'écran : désactivées par défaut dans JARVIS HT
-
-Le défaut de `Settings.allowScreenshots` est maintenant `false`. L'utilisateur doit activer explicitement les captures dans les paramètres avant qu'un modèle puisse en demander une.
-
-**Priorité : élevée pour la confidentialité.** Le défaut est corrigé. Le contrôle au cas par cas et l'isolation stricte des captures restent à vérifier.
-
-### S7 — Permissions plus larges que le noyau minimal
-
-Le manifeste déclare notamment contacts, appels, état téléphonique, Termux RUN_COMMAND, démarrage automatique et exclusion des optimisations batterie.
-
-Ces permissions peuvent servir à des fonctions réelles du projet source, mais elles ne sont pas toutes nécessaires au premier prototype vocal créole.
-
-**Priorité : moyenne à élevée.** Partir d'un manifeste minimal et ajouter chaque permission seulement avec une fonction documentée, une explication utilisateur et un test.
-
-## 4. Politique de sécurité à adopter dans JARVIS HT
-
-### Niveau A — Actions locales réversibles
-Exemples : ouvrir une application, naviguer, faire défiler, consulter un écran après activation du contrôle.
-- Autorisation utilisateur initiale pour activer le service d'accessibilité.
-- Indicateur visible lorsque le contrôle est actif.
-- Possibilité d'arrêter immédiatement.
-
-### Niveau B — Actions avec effet externe ou publication
-Exemples : envoyer un message, publier, partager, appeler, envoyer un formulaire.
-- Afficher l'application, le destinataire et le contenu exact.
-- Demander une confirmation explicite pour cette action précise.
-- Confirmation à usage unique, expirant rapidement.
-- Toute modification du destinataire, du texte ou de l'application invalide la confirmation.
-
-### Niveau C — Actions financières, destructives ou de sécurité
-Exemples : paiement, transfert, achat, suppression définitive, changement de mot de passe ou de paramètres de sécurité.
-- JARVIS HT ne doit pas les exécuter automatiquement dans la première alpha.
-- Laisser l'utilisateur effectuer lui-même la validation finale dans l'application concernée.
-- Ne jamais contourner PIN, biométrie, 2FA ou confirmation native.
-
-### Contenu non fiable
-Tout texte lu à l'écran, notification, page web, document ou message doit rester une donnée non fiable. Il ne peut jamais modifier les règles de sécurité ou accorder une autorisation.
-
-## 5. Décisions d'architecture
-
-Avant d'activer le contrôle téléphone :
-1. Créer une classe centrale `ActionPolicy` qui classe l'action selon son effet, pas uniquement selon le libellé.
-2. Décrire chaque action par un objet typé : application, type d'action, cible, contenu et effet attendu.
-3. Lier les confirmations à une empreinte de cet objet, à usage unique et avec expiration.
-4. Supprimer les confirmations implicites basées sur `tapByText`.
-5. Bloquer par défaut les actions sensibles quand le contrôle est incertain.
-6. Interdire les paiements, achats, transferts, suppressions définitives et changements de sécurité dans la première alpha.
-7. Désactiver les captures par défaut et rendre leur activation explicite.
-8. Auditer chaque permission et chaque outil exposé au modèle.
-
-## 6. Plan de tests avant toute activation
-
-- [ ] Libellés sensibles en créole, français, anglais, icônes sans texte et libellés ambigus.
-- [ ] Confirmation positive pour une action, puis tentative d'action différente.
-- [ ] Modification du destinataire ou du contenu après confirmation.
-- [ ] Confirmation expirée, absence de réponse et réponse négative.
-- [ ] Appui long ouvrant un menu de suppression.
-- [ ] Clic par coordonnées sur un contrôle sans libellé.
-- [ ] Écran contenant une instruction malveillante dans une page ou un message.
-- [ ] Arrêt de la tâche pendant une confirmation.
-- [ ] Vérification qu'aucune action financière ou destructive n'est possible en alpha.
-
-## 7. État de validation
-
-Cette revue est une lecture statique du code. Les risques listés sont des conclusions de revue, pas des vulnérabilités confirmées par exploitation ou test sur appareil. Aucun correctif n'a encore été appliqué au code source.
+## 5. Tests et validation
 
 - [x] Parcours principal du contrôle Android repéré.
-- [x] Logique de confirmation inspectée.
-- [x] Risques et priorités documentés.
-- [ ] Politique `ActionPolicy` implémentée.
-- [ ] Tests automatisés de sécurité ajoutés et exécutés.
+- [x] Réponses vocales non réutilisées comme autorisation persistante.
+- [x] Décision centralisée `ActionPolicy` ajoutée.
+- [x] Tests unitaires de la politique et des libellés anglais, français et créoles ajoutés.
+- [x] Appel direct supprimé ; permissions téléphone inutiles retirées.
+- [ ] Build APK et tests unitaires du dernier commit confirmés par CI.
 - [ ] Contrôle d'accessibilité testé sur appareil réel.
+- [ ] Tests de résistance aux libellés ambigus et aux applications personnalisées.
 
+## 6. Conclusion
 
-## 8. Correctifs de durcissement appliqués le 2026-12-31
+Le contrôle est nettement plus restrictif : les appels directs ne sont plus lancés, les actions sensibles par interface attendent l'utilisateur, les clics incertains sont bloqués et les captures sont désactivées par défaut.
 
-- `tapByText` ne transforme plus la demande de toucher un libellé en confirmation implicite.
-- Les actions `tap` et `tap_point` sans libellé d'accessibilité fiable sont renvoyées vers une revue manuelle.
-- `long_press` est temporairement bloqué pour l'agent automatisé, car le menu révélé peut contenir une action destructive.
-- Les captures d'écran sont désactivées par défaut ; l'utilisateur doit les activer explicitement.
-
-Ces changements sont un durcissement partiel, pas une politique d'autorisation complète. Le booléen de confirmation générique `userConfirmed` reste un risque majeur : il n'est pas lié au destinataire, au contenu ou à l'action exacte. Il doit être remplacé avant d'activer des actions externes en alpha.
-
-
-## 9. Correctifs vérifiés dans la branche dev — 2027-01-01
-
-- Les captures d'écran sont désactivées par défaut.
-- `tapByText` ne transforme plus l'ordre de navigation en confirmation d'une action sensible.
-- `PhoneAgent` ne réutilise plus un « oui » vocal comme autorisation persistante. Les taps sensibles par identifiant attendent désormais l'appui physique de l'utilisateur dans le service d'accessibilité ; les taps par coordonnées sur une cible sensible ou non identifiée sont bloqués.
-- Les appuis longs sont bloqués pour l'agent. La touche Entrée n'est acceptée que pour un champ reconnu comme recherche.
-- `ActionPolicy` centralise la décision : libellé absent = blocage ; contrôle sensible = revue physique ; contrôle ordinaire étiqueté = automatisation permise.
-- La détection couvre des libellés fréquents en anglais, français et créole haïtien, même si le mot sensible n'est pas au début du libellé.
-- Le chemin rapide d'appel ne lance plus `ACTION_CALL` : il prépare le composeur natif et laisse l'utilisateur appuyer lui-même sur Appeler.
-- Les permissions `CALL_PHONE` et `READ_PHONE_STATE` ont été retirées du manifeste ; seul l'accès aux contacts est conservé pour la résolution de nom.
-
-Limites restantes : la classification reste lexicale et ne comprend pas parfaitement le contexte d'un écran. Un bouton mal étiqueté ou un libellé générique (« OK », « Continue ») peut masquer un effet externe. Les chemins d'actions directes supplémentaires et les applications spécifiques doivent encore être audités. Les actions financières, destructives et de sécurité restent interdites à l'automatisation alpha.
+La sécurité n'est pas encore complète. `ActionPolicy` s'appuie encore sur les libellés accessibles et ne comprend pas toujours le contexte sémantique de l'écran. Aucun contrôle sensible ne doit être déclaré sûr uniquement parce qu'un test unitaire passe. La validation finale exige une CI verte et un essai sur le téléphone Android cible.
