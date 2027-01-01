@@ -9,6 +9,7 @@ import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.net.ProtocolException
 
 /** Downloads and unpacks the on-device voice models. */
 object ModelDownloader {
@@ -110,7 +111,7 @@ object ModelDownloader {
                         val currentEtag = response.header("ETag")
                         val range = response.header("Content-Range").orEmpty()
                         if (currentEtag != validator || !range.startsWith("bytes $offset-")) {
-                            throw IOException("Invalid range response; refusing to combine archive bytes")
+                            throw ProtocolException("Invalid range response; refusing to combine archive bytes")
                         }
                     } else if (response.code == 200) {
                         // Server ignored Range or the entity changed: replace, never append.
@@ -119,7 +120,7 @@ object ModelDownloader {
                         if (validator != null) metadata.writeText("$url\n$validator")
                         else metadata.delete()
                     } else {
-                        throw IOException("Download failed: HTTP ${response.code}")
+                        throw ProtocolException("Download failed: HTTP ${response.code}")
                     }
 
                     val body = response.body ?: throw IOException("Empty download")
@@ -146,7 +147,7 @@ object ModelDownloader {
                 }
             } catch (error: IOException) {
                 // Keep partial bytes only when a strong ETag and matching URL are recorded.
-                if (validator == null || !metadata.exists()) {
+                if (error is ProtocolException || validator == null || !metadata.exists()) {
                     file.delete()
                     metadata.delete()
                 }
@@ -174,7 +175,7 @@ object ModelDownloader {
     }
 
     internal fun isStrongEtag(etag: String): Boolean =
-        etag.isNotBlank() && !etag.startsWith("W/") && etag.startsWith("\\"") && etag.endsWith("\\"")
+        etag.length >= 2 && !etag.startsWith("W/") && etag.first() == '"' && etag.last() == '"'
 
     internal fun sha256(file: File): String {
         val digest = java.security.MessageDigest.getInstance("SHA-256")
