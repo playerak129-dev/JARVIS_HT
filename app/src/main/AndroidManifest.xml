@@ -16,7 +16,7 @@
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <!-- Starts the local model server (llama-server) inside Termux. Needs Termux's allow-external-apps setting; see termux/install-termux.sh -->
     <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
-    <!-- "Call Rahul": find the contact, place the call, and confirm the call started -->
+    <!-- Contact lookup for opening the native dialer; JARVIS never places calls directly. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
 
     <!-- Lets open_app see every launchable app on Android 11+ -->
