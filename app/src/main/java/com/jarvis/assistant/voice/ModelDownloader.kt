@@ -41,39 +41,42 @@ object ModelDownloader {
         open: (InputStream) -> ArchiveInputStream<*>,
     ) {
         val tmp = File(context.cacheDir, target.name + ".download")
-        OkHttpClient().newCall(Request.Builder().url(url).build()).execute().use { resp ->
-            if (!resp.isSuccessful) throw IOException("Download failed: HTTP ${resp.code}")
-            val body = resp.body ?: throw IOException("Empty download")
-            val total = body.contentLength()
-            body.byteStream().use { input ->
-                tmp.outputStream().use { out ->
-                    val buf = ByteArray(64 * 1024)
-                    var done = 0L
-                    var last = -1
-                    while (true) {
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        out.write(buf, 0, n)
-                        done += n
-                        // The last 10% of the bar covers unpacking.
-                        val pct = if (total > 0) (done * 90 / total).toInt() else 0
-                        if (pct != last) { last = pct; progress(pct) }
+        try {
+            OkHttpClient().newCall(Request.Builder().url(url).build()).execute().use { resp ->
+                if (!resp.isSuccessful) throw IOException("Download failed: HTTP ${resp.code}")
+                val body = resp.body ?: throw IOException("Empty download")
+                val total = body.contentLength()
+                body.byteStream().use { input ->
+                    tmp.outputStream().use { out ->
+                        val buf = ByteArray(64 * 1024)
+                        var done = 0L
+                        var last = -1
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            out.write(buf, 0, n)
+                            done += n
+                            // The last 10% of the bar covers unpacking.
+                            val pct = if (total > 0) (done * 90 / total).toInt() else 0
+                            if (pct != last) { last = pct; progress(pct) }
+                        }
                     }
                 }
             }
-        }
-        try {
             unpack(tmp, target, open)
+            progress(100)
         } finally {
+            // Also remove partial archives when HTTP, storage or extraction fails.
             tmp.delete()
         }
-        progress(100)
     }
 
     /** Unpacks [file] into [target], dropping the archive's top-level folder. */
     internal fun unpack(file: File, target: File, open: (InputStream) -> ArchiveInputStream<*>) {
         // Unpack next to the target, then swap in, so a failed unpack never leaves a half-installed model.
+        target.parentFile?.mkdirs()
         val staging = File(target.parentFile, target.name + ".new").apply { deleteRecursively(); mkdirs() }
+        val backup = File(target.parentFile, target.name + ".old")
         val root = staging.canonicalPath + File.separator
         try {
             open(file.inputStream()).use { archive ->
@@ -82,19 +85,37 @@ object ModelDownloader {
                     // Strip the archive's top-level folder.
                     val relative = entry.name.substringAfter('/', "")
                     if (relative.isEmpty()) continue
-                    val file = File(staging, relative)
-                    if (!file.canonicalPath.startsWith(root)) throw IOException("Bad archive entry ${entry.name}")
-                    if (entry.isDirectory) file.mkdirs()
+                    val output = File(staging, relative)
+                    if (!output.canonicalPath.startsWith(root)) throw IOException("Bad archive entry ${entry.name}")
+                    if (entry.isDirectory) output.mkdirs()
                     else {
-                        file.parentFile?.mkdirs()
-                        file.outputStream().use { archive.copyTo(it) }
+                        output.parentFile?.mkdirs()
+                        output.outputStream().use { archive.copyTo(it) }
                     }
                 }
             }
-            target.deleteRecursively()
-            if (!staging.renameTo(target)) throw IOException("Could not install model")
+
+            // Keep the previous installation recoverable until the new directory is in place.
+            if (backup.exists() && !backup.deleteRecursively()) {
+                throw IOException("Could not clear previous model backup")
+            }
+            val hadTarget = target.exists()
+            if (hadTarget && !target.renameTo(backup)) {
+                throw IOException("Could not preserve existing model")
+            }
+            if (!staging.renameTo(target)) {
+                if (hadTarget && backup.exists() && !backup.renameTo(target)) {
+                    throw IOException("Install failed and previous model could not be restored")
+                }
+                throw IOException("Could not install model")
+            }
+            if (backup.exists() && !backup.deleteRecursively()) {
+                // The new model is already installed; a stale backup is safe to remove on next install.
+                backup.deleteOnExit()
+            }
         } finally {
             staging.deleteRecursively()
+            if (!target.exists() && backup.exists()) backup.renameTo(target)
         }
     }
 
