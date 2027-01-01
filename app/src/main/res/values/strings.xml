@@ -98,6 +98,7 @@
     <string name="allow_mobile_data_download">Allow the model download on mobile data</string>
     <string name="download_embedded_model">Download on-device model</string>
     <string name="allow_contacts">Allow contacts</string>
+    <string name="sensitive_actions_note">Messages and calls need your direct approval on the phone. Payments and destructive actions are not automated.</string>
     <string name="memories">Memories</string>
     <string name="mode_auto">Auto</string>
     <string name="mode_online">Online</string>
