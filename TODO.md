@@ -19,8 +19,7 @@ how long it takes from "Jarvis has something to say" to "sound comes out of the 
 - [ ] (original note)  `Kokoro.IDLE_UNLOAD_MS` is 2 minutes, so a reply after
       a short pause pays the full model load. Options: make the timeout a setting, keep it loaded while the
       service is in the foreground, or only unload on `onTrimMemory()` instead of a timer.
-- [ ] **Warm up earlier.** `Speaker.warmUp()` is only called in `JarvisService.listen()`. Also call it on the
-      wake word itself and when a task starts, so loading overlaps with the user talking / the agent working.
+- [x] **Warm up earlier.** `Speaker.warmUp()` is called immediately when the wake word is detected, so Kokoro loading overlaps with the user's command. It is also called in `listen()` as a safe repeat; the loader is explicitly safe to call often.
 - [x] **Cache more stock phrases.** (Done: nine short replies added.)
 - [ ] (original note)  Only `"Yes?"`, `"On it."` and the unlock prompt are pre-rendered
       (`Kokoro.STOCK_PHRASES`). Add the other fixed lines Jarvis says, e.g. `"Sorry, I didn't catch that."`,
