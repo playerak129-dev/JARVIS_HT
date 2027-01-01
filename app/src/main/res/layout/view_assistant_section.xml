@@ -45,24 +45,11 @@
                 android:textSize="12sp" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:id="@+id/voiceLanguageStatus"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:text="@string/voice_command_language"
-                android:textColor="@color/text"
-                tools:ignore="HardcodedText" />
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/speechLangChips"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:selectionRequired="true"
-                app:singleSelection="true" />
-
-            <TextView
-                android:id="@+id/speechLangHint"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:text="@string/voice_pack_status"
                 android:textColor="@color/text_dim"
                 android:textSize="12sp" />
 
