@@ -97,7 +97,7 @@ class ModelDownloaderTest {
         MockWebServer().use { server ->
             val etag = "\"v1\""
             server.enqueue(MockResponse().setResponseCode(206).setHeader("ETag", etag)
-                .setHeader("Content-Range", "bytes 2-5/6").setBody("cdef"))
+                .setHeader("Content-Range", "bytes 3-5/6").setBody("def"))
             val url = server.url("/model").toString()
             val file = tmp.newFile("partial.bin").apply { writeText("ab") }
             val metadata = tmp.newFile("partial.meta").apply { writeText(url + "\n" + etag) }
@@ -137,8 +137,8 @@ class ModelDownloaderTest {
     fun rejectsMalformedExpectedChecksumBeforeNetworkRequest() {
         MockWebServer().use { server ->
             val url = server.url("/model").toString()
-            val file = tmp.newFile("archive.bin")
-            val metadata = tmp.newFile("archive.meta")
+            val file = File(tmp.root, "archive.bin")
+            val metadata = File(tmp.root, "archive.meta")
 
             val failure = runCatching {
                 ModelDownloader.downloadArchive(
