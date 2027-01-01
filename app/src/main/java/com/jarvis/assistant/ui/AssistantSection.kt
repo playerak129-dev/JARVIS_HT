@@ -39,17 +39,10 @@ object AssistantSection {
             modeHint.setText(modeText(mode))
         }
 
-        val langChips = view.findViewById<ChipGroup>(R.id.speechLangChips)
-        val langHint = view.findViewById<TextView>(R.id.speechLangHint)
-        langChips.addChoice(context.getString(R.string.lang_en), "en")
-        langChips.addChoice(context.getString(R.string.lang_hi), "hi")
-        langChips.select(settings.speechLanguage)
-        langHint.setText(langText(settings.speechLanguage))
-        langChips.setOnCheckedStateChangeListener { _, _ ->
-            val lang = langChips.selectedTag ?: "en"
-            settings.speechLanguage = lang
-            langHint.setText(langText(lang))
-        }
+        // Do not expose the legacy English/Hindi recognizers as product language choices.
+        // Creole and French packs will appear only after their complete STT+TTS release gates pass.
+        view.findViewById<TextView>(R.id.voiceLanguageStatus)
+            .setText(R.string.voice_pack_status)
 
         view.findViewById<MaterialSwitch>(R.id.shareMemorySwitch).apply {
             isChecked = settings.shareMemoryWithCloud
@@ -147,6 +140,4 @@ object AssistantSection {
         AiMode.OFFLINE -> R.string.mode_offline_hint
     }
 
-    private fun langText(lang: String) =
-        if (lang == "hi") R.string.lang_hi_hint else R.string.lang_en_hint
 }
