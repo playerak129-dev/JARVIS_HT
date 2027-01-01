@@ -75,6 +75,9 @@ object ModelDownloader {
         progress: (Int) -> Unit = {},
         expectedSha256: String? = null,
     ) {
+        if (expectedSha256 != null) {
+            require(expectedSha256.matches(Regex("[0-9a-fA-F]{64}"))) { "Invalid expected SHA-256" }
+        }
         file.parentFile?.mkdirs()
         metadata.parentFile?.mkdirs()
         var offset = file.takeIf { it.exists() }?.length() ?: 0L
@@ -162,7 +165,6 @@ object ModelDownloader {
         }
 
         if (expectedSha256 != null) {
-            require(expectedSha256.matches(Regex("[0-9a-fA-F]{64}"))) { "Invalid expected SHA-256" }
             val actual = sha256(file)
             if (!actual.equals(expectedSha256, ignoreCase = true)) {
                 file.delete()
