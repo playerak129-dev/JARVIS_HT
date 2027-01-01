@@ -28,6 +28,12 @@ class SensitiveActionsTest {
         }
     }
 
+    @Test fun resourceIdAndUnderscoreLabelsAreStillRecognised() {
+        for (label in listOf("com.whatsapp:id/send_button", "button_send", "com.app:id/confirm_button")) {
+            assertTrue(label, SensitiveActions.needsConfirmation(label))
+        }
+    }
+
     @Test fun genericConfirmationAndPermissionLabelsNeedPhysicalReview() {
         for (label in listOf("OK", "Continue", "Proceed", "Allow", "Enable", "Confirm", "Approve", "Autoriser", "Continuer", "Konfime", "Pèmèt")) {
             assertTrue(label, SensitiveActions.needsConfirmation(label))
