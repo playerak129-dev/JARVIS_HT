@@ -1,12 +1,8 @@
 name: Native Android runtime
 
+# CI already builds and validates the ARM64 runtime on every push.
+# Keep this workflow as an explicit manual rebuild/debug path to avoid duplicate native builds.
 on:
-  push:
-    branches: [dev]
-    paths:
-      - "scripts/build-llama-android.sh"
-      - "app/src/main/java/com/jarvis/assistant/runtime/**"
-      - ".github/workflows/native-runtime.yml"
   workflow_dispatch:
 
 permissions:
