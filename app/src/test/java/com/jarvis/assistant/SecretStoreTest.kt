@@ -7,6 +7,7 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -17,6 +18,12 @@ class SecretStoreTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
     private val key = SecretKeySpec(ByteArray(32) { (it + 1).toByte() }, "AES")
     private fun store() = SecretStore(context) { key }
+
+    @Before
+    fun clearPreferences() {
+        context.getSharedPreferences("jarvis", Context.MODE_PRIVATE).edit().clear().commit()
+        context.getSharedPreferences("jarvis_secrets", Context.MODE_PRIVATE).edit().clear().commit()
+    }
 
     @Test
     fun valuesAreEncryptedAtRestAndCanBeReadBack() {
