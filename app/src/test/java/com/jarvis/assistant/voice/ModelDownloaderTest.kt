@@ -81,7 +81,7 @@ class ModelDownloaderTest {
             server.enqueue(MockResponse().setResponseCode(200).setHeader("ETag", etag).setBody("complete"))
             val url = server.url("/model").toString()
             val file = tmp.newFile("partial.bin").apply { writeText("stale-partial") }
-            val metadata = tmp.newFile("partial.meta").apply { writeText(url + "\\n" + etag) }
+            val metadata = tmp.newFile("partial.meta").apply { writeText(url + "\n" + etag) }
 
             ModelDownloader.downloadArchive(OkHttpClient(), url, file, metadata)
 
@@ -100,7 +100,7 @@ class ModelDownloaderTest {
                 .setHeader("Content-Range", "bytes 2-5/6").setBody("cdef"))
             val url = server.url("/model").toString()
             val file = tmp.newFile("partial.bin").apply { writeText("ab") }
-            val metadata = tmp.newFile("partial.meta").apply { writeText(url + "\\n" + etag) }
+            val metadata = tmp.newFile("partial.meta").apply { writeText(url + "\n" + etag) }
 
             val failure = runCatching {
                 ModelDownloader.downloadArchive(OkHttpClient(), url, file, metadata)
