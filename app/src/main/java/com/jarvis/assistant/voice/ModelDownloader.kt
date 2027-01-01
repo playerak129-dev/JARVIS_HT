@@ -113,7 +113,9 @@ object ModelDownloader {
                 }
                 throw IOException("Could not install model")
             }
-            // If cleanup fails, keep the backup. The next install will remove it after recovery checks.
+            // The new model is now in place. Remove the old copy when possible;
+            // if cleanup fails, retain it for recovery rather than risking the install. 
+            if (backup.exists()) backup.deleteRecursively()
         } finally {
             staging.deleteRecursively()
             if (!target.exists() && backup.exists()) backup.renameTo(target)
