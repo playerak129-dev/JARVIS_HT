@@ -111,12 +111,20 @@ object ModelDownloader {
                         restartedAfterRangeFailure = true
                         return@use
                     }
+                    var expectedRangeBytes = -1L
                     if (offset > 0 && response.code == 206) {
                         val currentEtag = response.header("ETag")
                         val range = response.header("Content-Range").orEmpty()
-                        if (currentEtag != validator || !range.startsWith("bytes $offset-")) {
+                        val match = Regex("bytes (\\d+)-(\\d+)/(\\d+)").matchEntire(range)
+                        val start = match?.groupValues?.get(1)?.toLongOrNull()
+                        val end = match?.groupValues?.get(2)?.toLongOrNull()
+                        val entityLength = match?.groupValues?.get(3)?.toLongOrNull()
+                        if (currentEtag != validator || start != offset || end == null ||
+                            entityLength == null || end < start || end >= entityLength
+                        ) {
                             throw ProtocolException("Invalid range response; refusing to combine archive bytes")
                         }
+                        expectedRangeBytes = end - start + 1L
                     } else if (response.code == 200) {
                         // Server ignored Range or the entity changed: replace, never append.
                         offset = 0L
@@ -136,14 +144,19 @@ object ModelDownloader {
                         FileOutputStream(file, response.code == 206).use { out ->
                             val buffer = ByteArray(64 * 1024)
                             var received = offset
+                            var bodyBytes = 0L
                             var last = -1
                             while (true) {
                                 val count = input.read(buffer)
                                 if (count < 0) break
                                 out.write(buffer, 0, count)
+                                bodyBytes += count
                                 received += count
                                 val pct = if (total > 0) (received * 90 / total).toInt().coerceIn(0, 90) else 0
                                 if (pct != last) { last = pct; progress(pct) }
+                            }
+                            if (expectedRangeBytes >= 0 && bodyBytes != expectedRangeBytes) {
+                                throw ProtocolException("Range body length does not match Content-Range")
                             }
                         }
                     }
