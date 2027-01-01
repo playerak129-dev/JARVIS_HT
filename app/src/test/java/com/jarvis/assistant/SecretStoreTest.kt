@@ -78,6 +78,24 @@ class SecretStoreTest {
     }
 
     @Test
+    fun deletingModelProfileErasesItsEncryptedKey() {
+        val settings = Settings(context, store())
+        settings.saveProfile(
+            ModelProfile(
+                id = "delete-me",
+                name = "Gemini",
+                providerId = "gemini",
+                baseUrl = "https://generativelanguage.googleapis.com/v1beta/openai",
+                apiKey = "delete-this-secret",
+                model = "auto",
+            ),
+        )
+        assertEquals("delete-this-secret", store().get("model:delete-me"))
+        settings.deleteProfile("delete-me")
+        assertEquals("", store().get("model:delete-me"))
+    }
+
+    @Test
     fun runtimeKeyUsesEncryptedStorage() {
         val settings = Settings(context, store())
         settings.runtimeApiKey = "local-runtime-secret"
