@@ -41,34 +41,149 @@ object ModelDownloader {
         open: (InputStream) -> ArchiveInputStream<*>,
     ) {
         val tmp = File(context.cacheDir, target.name + ".download")
+        val metadata = File(context.cacheDir, target.name + ".download.meta")
         try {
-            OkHttpClient().newCall(Request.Builder().url(url).build()).execute().use { resp ->
-                if (!resp.isSuccessful) throw IOException("Download failed: HTTP ${resp.code}")
-                val body = resp.body ?: throw IOException("Empty download")
-                val total = body.contentLength()
-                body.byteStream().use { input ->
-                    tmp.outputStream().use { out ->
-                        val buf = ByteArray(64 * 1024)
-                        var done = 0L
-                        var last = -1
-                        while (true) {
-                            val n = input.read(buf)
-                            if (n < 0) break
-                            out.write(buf, 0, n)
-                            done += n
-                            // The last 10% of the bar covers unpacking.
-                            val pct = if (total > 0) (done * 90 / total).toInt() else 0
-                            if (pct != last) { last = pct; progress(pct) }
-                        }
-                    }
-                }
-            }
+            downloadArchive(OkHttpClient(), url, tmp, metadata, progress)
             unpack(tmp, target, open)
             progress(100)
+        } catch (error: Exception) {
+            // A network interruption may keep a resumable partial archive. Invalid responses,
+            // checksum failures and extraction failures must never be reused.
+            if (error !is IOException || !metadata.exists()) {
+                tmp.delete()
+                metadata.delete()
+            }
+            throw error
         } finally {
-            // Also remove partial archives when HTTP, storage or extraction fails.
-            tmp.delete()
+            if (!tmp.exists() || !metadata.exists()) metadata.delete()
         }
+        tmp.delete()
+        metadata.delete()
+    }
+
+    /**
+     * Downloads an archive, resuming only when the server supplied a strong ETag.
+     * The sidecar binds the partial bytes to both the exact URL and entity validator.
+     */
+    internal fun downloadArchive(
+        client: OkHttpClient,
+        url: String,
+        file: File,
+        metadata: File,
+        progress: (Int) -> Unit = {},
+        expectedSha256: String? = null,
+    ) {
+        file.parentFile?.mkdirs()
+        metadata.parentFile?.mkdirs()
+        var offset = file.takeIf { it.exists() }?.length() ?: 0L
+        var validator: String? = null
+        if (offset > 0 && metadata.exists()) {
+            val fields = metadata.readLines()
+            if (fields.size == 2 && fields[0] == url && isStrongEtag(fields[1])) {
+                validator = fields[1]
+            }
+        }
+        if (offset == 0L || validator == null) {
+            file.delete()
+            metadata.delete()
+            offset = 0L
+        }
+
+        var restartedAfterRangeFailure = false
+        while (true) {
+            val requestBuilder = Request.Builder().url(url)
+            if (offset > 0 && validator != null) {
+                requestBuilder.header("Range", "bytes=$offset-")
+                requestBuilder.header("If-Range", validator)
+            }
+            try {
+                client.newCall(requestBuilder.build()).execute().use { response ->
+                    if (response.code == 416 && offset > 0 && !restartedAfterRangeFailure) {
+                        file.delete()
+                        metadata.delete()
+                        offset = 0L
+                        validator = null
+                        restartedAfterRangeFailure = true
+                        return@use
+                    }
+                    if (offset > 0 && response.code == 206) {
+                        val currentEtag = response.header("ETag")
+                        val range = response.header("Content-Range").orEmpty()
+                        if (currentEtag != validator || !range.startsWith("bytes $offset-")) {
+                            throw IOException("Invalid range response; refusing to combine archive bytes")
+                        }
+                    } else if (response.code == 200) {
+                        // Server ignored Range or the entity changed: replace, never append.
+                        offset = 0L
+                        validator = response.header("ETag")?.takeIf(::isStrongEtag)
+                        if (validator != null) metadata.writeText("$url\\n$validator")
+                        else metadata.delete()
+                    } else {
+                        throw IOException("Download failed: HTTP ${response.code}")
+                    }
+
+                    val body = response.body ?: throw IOException("Empty download")
+                    val total = if (response.code == 206) {
+                        response.header("Content-Range")?.substringAfterLast('/')?.toLongOrNull()
+                            ?: -1L
+                    } else body.contentLength()
+                    body.byteStream().use { input ->
+                        file.outputStream(append = response.code == 206).use { out ->
+                            val buffer = ByteArray(64 * 1024)
+                            var received = offset
+                            var last = -1
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                out.write(buffer, 0, count)
+                                received += count
+                                val pct = if (total > 0) (received * 90 / total).toInt().coerceIn(0, 90) else 0
+                                if (pct != last) { last = pct; progress(pct) }
+                            }
+                        }
+                    }
+                    if (validator == null) metadata.delete()
+                }
+            } catch (error: IOException) {
+                // Keep partial bytes only when a strong ETag and matching URL are recorded.
+                if (validator == null || !metadata.exists()) {
+                    file.delete()
+                    metadata.delete()
+                }
+                throw error
+            }
+            if (offset == 0L && restartedAfterRangeFailure) {
+                restartedAfterRangeFailure = false
+                continue
+            }
+            break
+        }
+
+        if (expectedSha256 != null) {
+            require(expectedSha256.matches(Regex("[0-9a-fA-F]{64}"))) { "Invalid expected SHA-256" }
+            val actual = sha256(file)
+            if (!actual.equals(expectedSha256, ignoreCase = true)) {
+                file.delete()
+                metadata.delete()
+                throw IOException("Downloaded archive SHA-256 mismatch")
+            }
+        }
+    }
+
+    internal fun isStrongEtag(etag: String): Boolean =
+        etag.isNotBlank() && !etag.startsWith("W/") && etag.startsWith("\\"") && etag.endsWith("\\"")
+
+    internal fun sha256(file: File): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     /** Unpacks [file] into [target], dropping the archive's top-level folder. */
