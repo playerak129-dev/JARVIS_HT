@@ -207,6 +207,7 @@ class Settings(context: Context, private val secretStore: SecretStore = SecretSt
 
     fun deleteProfile(id: String) {
         writeProfiles(profiles().filter { it.id != id })
+        secretStore.put("model:$id", "")
         if (prefs.getString("primary", null) == id) primaryId = profiles().firstOrNull()?.id
     }
 
