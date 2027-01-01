@@ -10,7 +10,7 @@ object SensitiveActions {
         (editable && !needsConfirmation(label)) || label.trim().lowercase() in navigationLabels
 
     private val SENSITIVE = Regex(
-        """\b(send|call|dial|post|tweet|publish|share|reply|pay|transfer|place order|buy now|confirm payment|delete|submit|envoyer|envoi|appeler|appel|payer|paiement|transférer|transferer|commander|acheter|supprimer|effacer|publier|partager|répondre|repondre|voye|rele|peye|transfere|achte|efase|pibliye|pataje|reponn)\b""",
+        """\b(send|call|dial|post|tweet|publish|share|reply|pay|payment|transfer|withdraw|deposit|refund|place order|buy|purchase|checkout|subscribe|delete|remove|erase|trash|discard|clear|submit|confirm|continue|proceed|agree|accept|done|finish|complete|ok|okay|yes|approve|authorize|grant|allow|enable|disable|turn on|turn off|permission|record|recording|envoyer|envoi|appeler|appel|payer|paiement|transférer|transferer|commander|acheter|supprimer|effacer|retirer|publier|partager|répondre|repondre|confirmer|autoriser|permettre|activer|désactiver|accepter|continuer|terminer|voye|rele|peye|transfere|achte|efase|retire|pibliye|pataje|reponn|konfime|aksepte|pemet|pèmèt|aktive|dezaktive|otorize|kontinye|fini)\b""",
         RegexOption.IGNORE_CASE,
     )
 

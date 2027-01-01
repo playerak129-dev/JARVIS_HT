@@ -91,7 +91,6 @@
     <string name="section_assistant">सहायक</string>
     <string name="which_ai">कौन-सा AI जवाब देगा</string>
     <string name="voice_command_language">बोले गए आदेशों की भाषा</string>
-    <string name="confirm_sensitive">कॉल और संदेश से पहले पूछें</string>
     <string name="share_memory_cloud">क्लाउड AI को मेरी यादें देखने दें</string>
     <string name="autostart_local_model">फ़ोन वाला मॉडल अपने-आप शुरू करें</string>
     <string name="remember_tasks">मेरे किए गए काम याद रखें</string>

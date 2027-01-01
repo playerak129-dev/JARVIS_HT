@@ -28,6 +28,12 @@ class SensitiveActionsTest {
         }
     }
 
+    @Test fun genericConfirmationAndPermissionLabelsNeedPhysicalReview() {
+        for (label in listOf("OK", "Continue", "Proceed", "Allow", "Enable", "Confirm", "Approve", "Autoriser", "Continuer", "Konfime", "Pèmèt")) {
+            assertTrue(label, SensitiveActions.needsConfirmation(label))
+        }
+    }
+
     @Test fun searchBoxesAreRecognised() {
         for (t in listOf("com.google.android.youtube:id/search_edit_text", "Search YouTube", "खोजें")) assertTrue(t, SensitiveActions.looksLikeSearch(t))
         for (t in listOf("com.whatsapp:id/entry", "Message", "Type a message")) assertFalse(t, SensitiveActions.looksLikeSearch(t))

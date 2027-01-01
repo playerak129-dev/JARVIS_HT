@@ -11,7 +11,7 @@ class ActionPolicyTest {
     }
 
     @Test fun sensitiveControlsRequirePhysicalReview() {
-        for (label in listOf("Send", "Button: Send", "Pay now", "Delete", "Envoyer", "Peye", "Efase")) {
+        for (label in listOf("Send", "Button: Send", "Pay now", "Delete", "OK", "Continue", "Allow", "Envoyer", "Peye", "Efase")) {
             assertEquals(label, ActionPolicy.Decision.REQUIRE_PHYSICAL_REVIEW, ActionPolicy.tapDecision(label))
             assertEquals(label, ActionPolicy.Decision.BLOCK, ActionPolicy.coordinateTapDecision(label))
         }

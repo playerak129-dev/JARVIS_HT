@@ -30,7 +30,7 @@
 
 La politique examine les libellés accessibles. Elle couvre maintenant des verbes fréquents en anglais, français et créole, même lorsqu'ils apparaissent après un préfixe. Cela ne suffit pas à comprendre l'effet réel d'un bouton.
 
-Exemples de risque : bouton générique « OK », « Continue », icône seule, texte masqué, application qui décrit mal ses contrôles ou libellé non couvert.
+Les libellés génériques courants (« OK », « Continue », « Allow », « Confirm », etc.) sont maintenant traités comme sensibles et exigent une revue physique. Un libellé inconnu, masqué ou mal décrit peut encore échapper à cette classification.
 
 **Priorité : critique.** La classification par libellé est un filet de sécurité partiel, pas une garantie.
 
