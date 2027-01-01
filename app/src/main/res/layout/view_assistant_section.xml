@@ -66,14 +66,14 @@
                 android:textColor="@color/text_dim"
                 android:textSize="12sp" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/confirmSwitch"
+            <TextView
+                android:id="@+id/sensitiveActionNote"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="@string/confirm_sensitive"
-                android:textColor="@color/text"
-                tools:ignore="HardcodedText" />
+                android:text="@string/sensitive_actions_note"
+                android:textColor="@color/text_dim"
+                android:textSize="12sp" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/shareMemorySwitch"
