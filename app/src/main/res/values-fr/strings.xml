@@ -218,7 +218,7 @@ Sur Samsung, Xiaomi et certains autres téléphones, réglez aussi la batterie d
     <string name="voice_speed">Vitesse %1$.2f×</string>
     <string name="kokoro_not_downloaded">Téléchargez d’abord la voix Kokoro. La voix du système sera utilisée en attendant.</string>
     <string name="speaking_ellipsis">Parle…</string>
-    <string name="kokoro_slow">Sur ce téléphone, Kokoro peut mettre plusieurs secondes à produire une seconde de parole et faire des pauses entre les phrases.</string>
+    <string name="kokoro_slow">Sur ce téléphone, Kokoro met %1$.1f secondes à produire une seconde de parole, ce qui peut créer des pauses entre les phrases.</string>
     <string name="played_backup">%1$s
 La voix de secours a été utilisée.</string>
     <string name="kokoro_problem">Problème Kokoro : %1$s</string>
