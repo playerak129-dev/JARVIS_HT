@@ -14,4 +14,20 @@ object ReplyLanguage {
             "If the user's language is unclear, answer in Haitian Creole. " +
             "Keep the reply natural and concise. Do not switch to English or Hindi. " +
             "If the user asks about text in another language, explain it in Haitian Creole or French."
+
+    /**
+     * Legacy recognizer routing retained temporarily for existing service call sites.
+     * It is not a validated JARVIS HT language capability and must be replaced by certified ht/fr packs.
+     */
+    fun recognizerTag(speechLanguage: String, phone: java.util.Locale = java.util.Locale.getDefault()): String =
+        when (speechLanguage) {
+            "hi" -> "hi-IN"
+            else -> englishTag(phone)
+        }
+
+    private fun englishTag(phone: java.util.Locale): String = when {
+        phone.language == "en" && phone.country.isNotEmpty() -> "en-${phone.country}"
+        phone.country == "IN" -> "en-IN"
+        else -> "en-US"
+    }
 }
