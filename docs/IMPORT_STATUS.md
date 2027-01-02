@@ -23,9 +23,10 @@ Dernière CI vérifiée : https://github.com/playerak129-dev/JARVIS_HT/actions/r
 - `assembleDebug` : **réussi**.
 - Artefact `jarvis-debug-apk` publié par la CI : [télécharger depuis GitHub Actions](https://github.com/playerak129-dev/JARVIS_HT/actions/runs/53111375137).
 - Vérification des APK et de leurs ABI : **réussie**.
-- Tests unitaires : **292 réussis, 0 échec, 0 erreur, 0 ignoré** (54 suites).
-- Lint : **36 avertissements, aucun échec bloquant**.
-- APKs debug générés pour ARM64, ARMv7, x86_64 et universel.
+- Tests unitaires : **316 réussis, 0 échec, 0 erreur, 0 ignoré** (57 suites).
+- Lint : **41 avertissements, aucun échec bloquant**.
+- APK debug ARM64 avec `libllama_server.so` embarqué : build et vérification ELF réussis. Le binaire a été réutilisé depuis le cache CI.
+- Artefacts APK debug et rapports de tests/lint téléversés par le run 71.
 - Le build natif optionnel de llama-server est séparé de la CI de base et n'est pas validé par ce run.
 
 L'APK est un build debug du code amont importé. Ce n'est pas encore une version JARVIS HT adaptée au créole ni une release de production.
@@ -46,9 +47,9 @@ L'APK est un build debug du code amont importé. Ce n'est pas encore une version
 - [x] Préserver LICENSE et NOTICE.
 - [x] Documenter les écarts et audits JARVIS HT.
 - [x] Faire réussir le build APK dans CI.
-- [x] Faire réussir les 292 tests unitaires.
-- [x] Exécuter lint et consigner ses 36 avertissements.
-- [ ] Examiner et corriger les 36 avertissements lint pertinents avant une release.
+- [x] Faire réussir les 316 tests unitaires.
+- [x] Exécuter lint et consigner ses 41 avertissements.
+- [ ] Examiner et corriger les 41 avertissements lint pertinents avant une release.
 - [ ] Valider les bibliothèques natives et modèles de voix propres à JARVIS HT.
 - [ ] Tester l'APK sur un appareil Android réel.
 - [ ] Implémenter et valider l'adaptation créole et la politique d'autorisation JARVIS HT.
