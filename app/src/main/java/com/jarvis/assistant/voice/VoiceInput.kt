@@ -39,7 +39,7 @@ object WakeModel {
     fun isInstalled(context: Context) = KEEP_FILES.all { File(dir(context), it).exists() }
 }
 
-/** Offline English speech recognition for commands (Kroko streaming zipformer, ~70 MB). */
+/** Legacy English speech model metadata. Retained for migration only; never loaded as a product recognizer. */
 object SpeechModel {
     const val URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06.tar.bz2"
     val KEEP_FILES = setOf("encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt")
@@ -187,35 +187,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
                     errors += "The wake word couldn't start. Try downloading it again in Settings."
                 }
             }
-            if (recognizer == null && SpeechModel.isInstalled(context)) {
-                try {
-                    val dir = SpeechModel.dir(context)
-                    recognizer = OnlineRecognizer(
-                        config = OnlineRecognizerConfig(
-                            featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = 80),
-                            modelConfig = OnlineModelConfig(
-                                transducer = OnlineTransducerModelConfig(
-                                    encoder = File(dir, "encoder.onnx").absolutePath,
-                                    decoder = File(dir, "decoder.onnx").absolutePath,
-                                    joiner = File(dir, "joiner.onnx").absolutePath,
-                                ),
-                                tokens = File(dir, "tokens.txt").absolutePath,
-                                numThreads = 2,
-                            ),
-                            enableEndpoint = true,
-                            endpointConfig = EndpointConfig(
-                                rule1 = EndpointRule(false, 2.4f, 0f),
-                                // A pause of under two seconds is part of the sentence ("open YouTube ... and search for").
-                                rule2 = EndpointRule(true, END_OF_SPEECH_MS / 1000f, 0f),
-                                rule3 = EndpointRule(false, 0f, MAX_COMMAND_MS / 1000f),
-                            ),
-                        ),
-                    )
-                } catch (e: Throwable) {
-                    Log.e(TAG, "speech model failed to load", e)
-                    errors += "Offline speech recognition couldn't start; using Google's instead."
-                }
-            }
+            // Do not load the inherited English ASR model. It is not a certified Creole/French pack.
             if (released) {
                 // Turned off while loading: free what was just loaded and stay quiet.
                 spotter?.release(); spotter = null
