@@ -435,6 +435,7 @@ class JarvisService : Service() {
             state = State.IDLE
             voice.stop()
             update("Voice commands are paused until a Haitian Creole or French speech pack is validated. Use text input for now.")
+            resumeListening()
             return
         }
         state = State.LISTENING_COMMAND
@@ -1068,8 +1069,21 @@ class JarvisService : Service() {
     private fun resumeListening() {
         if (destroyed || !settings.switchedOn || state != State.IDLE) return
         if (!useOfflineAsr) {
-            voice.stop()
-            update("Voice commands are paused until a Haitian Creole or French speech pack is validated. Use text input for now.")
+            // Keep the tiny offline wake-word detector available; it must never hand the command to an English ASR.
+            voice.echoCancellation = settings.interruptByTalking
+            voice.load { error ->
+                if (destroyed || state != State.IDLE) return@load
+                voice.wakeEnabled = settings.wakeWordEnabled
+                when {
+                    error != null -> update(error)
+                    !settings.wakeWordEnabled -> { voice.stop(); update("Ready. Use text input for commands until a Creole or French speech pack is validated.") }
+                    !voice.hasWakeWord -> update("Download the offline wake-word detector in Settings. Use text input for commands until a Creole or French speech pack is validated.")
+                    else -> {
+                        voice.start()
+                        update("Wake word active. Voice commands still require a validated Creole or French pack; use text input for now.")
+                    }
+                }
+            }
             return
         }
         voice.echoCancellation = settings.interruptByTalking
