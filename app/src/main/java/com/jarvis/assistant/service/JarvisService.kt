@@ -45,6 +45,7 @@ import com.jarvis.assistant.persona.DailyGreeting
 import com.jarvis.assistant.persona.GreetingStore
 import com.jarvis.assistant.persona.Persona
 import com.jarvis.assistant.persona.ReplyLanguage
+import com.jarvis.assistant.voice.VoiceLanguageCatalog
 import com.jarvis.assistant.runtime.EmbeddedRuntime
 import com.jarvis.assistant.tasks.Interrupt
 import com.jarvis.assistant.tasks.TaskHistory
@@ -430,6 +431,12 @@ class JarvisService : Service() {
      * "Yes?" if they pause; for a [followUp] it waits quietly for a few seconds and gives up silently.
      */
     private fun listen(promptIfQuiet: Boolean, followUp: Boolean = false, interrupted: Boolean = false) {
+        if (!useOfflineAsr) {
+            state = State.IDLE
+            voice.stop()
+            update("Voice commands are paused until a Haitian Creole or French speech pack is validated. Use text input for now.")
+            return
+        }
         state = State.LISTENING_COMMAND
         update("Listening…")
         speaker.warmUp() // load the voice now, so the reply has no delay
@@ -464,7 +471,7 @@ class JarvisService : Service() {
     private fun wakePrompt(): String = greeting.takeGreeting() ?: "Yes?"
 
     /** Offline English recognition, unless the user chose Hindi/Hinglish (then Google's recognizer is used). */
-    private val useOfflineAsr get() = voice.canTranscribe && settings.speechLanguage == "en"
+    private val useOfflineAsr get() = VoiceLanguageCatalog.canUseForCommands(voice.canTranscribe)
 
     private fun googleLanguage(): String = ReplyLanguage.recognizerTag(settings.speechLanguage)
 
@@ -1068,6 +1075,11 @@ class JarvisService : Service() {
     /** Goes back to waiting for "Hey Jarvis" (loading any models downloaded since). */
     private fun resumeListening() {
         if (destroyed || !settings.switchedOn || state != State.IDLE) return
+        if (!useOfflineAsr) {
+            voice.stop()
+            update("Voice commands are paused until a Haitian Creole or French speech pack is validated. Use text input for now.")
+            return
+        }
         voice.echoCancellation = settings.interruptByTalking
         voice.load { error ->
             if (destroyed || state != State.IDLE) return@load
@@ -1167,8 +1179,7 @@ class JarvisService : Service() {
                     }
                     if (isCancelled) got(null)
                     else if (useOfflineAsr) voice.listenForCommand(10_000) { got(it) }
-                    else if (settings.aiMode == AiMode.OFFLINE) got(null)
-                    else { voice.stop(); google.listen(googleLanguage()) { got(it); if (voice.hasWakeWord) voice.start() } }
+                    else got(null)
                 }
             }
             // Give up after a minute, or straight away if the task is stopped.
