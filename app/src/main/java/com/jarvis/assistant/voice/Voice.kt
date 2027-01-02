@@ -88,8 +88,9 @@ class Speaker(context: Context, private val offlineOnly: Boolean = false) {
         speakingWithKokoro = false
         speakingWithSystem = true
         measurable = false
-        // Replies are in English, so read them with an English voice whatever the phone's language is.
-        system.locale = java.util.Locale.forLanguageTag(ReplyLanguage.englishTag())
+        // Do not force an English TTS locale: replies are now generated in Haitian Creole or French.
+        // Android's selected/default voice is the least misleading fallback until language-specific TTS packs ship.
+        system.locale = java.util.Locale.getDefault()
         system.speak(text, onDone)
     }
 
