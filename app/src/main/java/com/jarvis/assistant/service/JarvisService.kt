@@ -453,27 +453,19 @@ class JarvisService : Service() {
                     speaker.speak(prompt) { island { if (it.isShowing) it.speakingDone() } }
                 }
             }, 700)
-        } else if (settings.aiMode == AiMode.OFFLINE || locked) {
-            state = State.IDLE
-            resumeListening()
-            update("Unlock Jarvis and type your command, or install offline English recognition.")
         } else {
-            voice.stop() // Google's recognizer needs the microphone
-            val heard: (String?) -> Unit = { text -> onHeard(text, followUp) }
-            val listenOnline = {
-                if (!locked && settings.aiMode != AiMode.OFFLINE) google.listen(googleLanguage(), heard) else heard(null)
-            }
-            if (followUp) listenOnline() else say(wakePrompt(), then = listenOnline)
+            // Defensive fallback: never silently route an unsupported language to Google's recognizer.
+            state = State.IDLE
+            voice.stop()
+            update("Voice commands are paused until a Haitian Creole or French speech pack is validated. Use text input for now.")
         }
     }
 
     /** What Jarvis says when woken and the user has not started speaking: the day's first greeting, otherwise "Yes?". */
     private fun wakePrompt(): String = greeting.takeGreeting() ?: "Yes?"
 
-    /** Offline English recognition, unless the user chose Hindi/Hinglish (then Google's recognizer is used). */
+    /** Only a certified Creole/French pack may activate speech-command capture. */
     private val useOfflineAsr get() = VoiceLanguageCatalog.canUseForCommands(voice.canTranscribe)
-
-    private fun googleLanguage(): String = ReplyLanguage.recognizerTag(settings.speechLanguage)
 
     private fun onHeard(text: String?, followUp: Boolean = false, interrupted: Boolean = false) {
         if (state != State.LISTENING_COMMAND) return
@@ -1054,8 +1046,8 @@ class JarvisService : Service() {
             say(line, interruptible = true) { afterReply() }
             return
         }
-        // Follow-ups without the wake word, with offline recognition or (online, unlocked) Google's.
-        val canListen = useOfflineAsr || (!locked && settings.aiMode != AiMode.OFFLINE && android.speech.SpeechRecognizer.isRecognitionAvailable(this))
+        // Follow-ups require a certified Creole/French recognizer. Never fall back to an arbitrary system language.
+        val canListen = useOfflineAsr
         if (settings.followUp && canListen) listen(promptIfQuiet = false, followUp = true)
         else resumeListening()
     }
