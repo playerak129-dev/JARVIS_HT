@@ -18,7 +18,7 @@ Comparaison effectuée avec l'API Git Trees récursive pour les deux dépôts :
 
 ## Validation CI du code importé
 
-Dernière CI vérifiée : https://github.com/playerak129-dev/JARVIS_HT/actions/runs/53111375137 (commit `2951859e1ac9c720e2592ba81881556d7a486ad9`, 2027-01-01).
+Dernière CI vérifiée : https://github.com/playerak129-dev/JARVIS_HT/actions/runs/53204724636 (run 71, commit `4ebf7e2a825ff0c0ff472b357bbd4046b3a1e030`, 2027-01-01).
 
 - `assembleDebug` : **réussi**.
 - Artefact `jarvis-debug-apk` publié par la CI : [télécharger depuis GitHub Actions](https://github.com/playerak129-dev/JARVIS_HT/actions/runs/53111375137).
