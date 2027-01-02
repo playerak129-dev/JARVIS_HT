@@ -261,4 +261,8 @@ Yo sèvi ak vwa sekou a pito.</string>
     <string name="help_groq">Jwenn yon kle API sou console.groq.com/keys.</string>
     <string name="help_custom">Nenpòt sèvè ki gen yon adrès /chat/completions konpatib ak API OpenAI epi ki sipòte apèl zouti.</string>
     <string name="ob_model_body">M ap reflechi ak %1$s. Ou ka ajoute lòt modèl epi chanje modèl prensipal la nan paj Modèl yo.</string>
+    <string name="lang_en">Anglè · ansyen motè a pa sipòte</string>
+    <string name="lang_hi">Hindi / Hinglish · pa sipòte</string>
+    <string name="lang_hi_hint">Ansyen motè Google la pa disponib kòm yon fonksyon JARVIS ki sipòte. Ekri kòmand ou yo jiskaske pake kreyòl ak franse yo valide.</string>
+    <string name="lang_en_hint">JARVIS pa sèvi ak ansyen motè anglè san entènèt la ankò pou kòmand yo. Ekri kòmand ou yo jiskaske pake kreyòl ak franse yo valide.</string>
 </resources>
