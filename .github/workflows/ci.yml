@@ -39,6 +39,9 @@ jobs:
 
       # The APK is built and uploaded first, so a failing test or lint rule never hides an installable build.
       # The tests and lint still run below and still turn the workflow red when they fail.
+      - name: Check Android localization
+        run: python3 scripts/check-localization.py
+
       - name: Build debug APK
         run: |
           bash ./gradlew assembleDebug
