@@ -245,4 +245,11 @@
     <string name="steps_load_failed">Couldn’t load the recorded steps.</string>
     <string name="no_steps">No steps were recorded for this task.</string>
     <string name="step_of">Step %1$d of %2$d\n\n%3$s</string>
+    <string name="voice_commands_paused">Voice commands are paused until a Haitian Creole or French speech pack is validated. Use text input for now.</string>
+    <string name="voice_text_only_ready">Ready. Use text input for commands until a Creole or French speech pack is validated.</string>
+    <string name="voice_wake_download">Download the offline wake-word detector in Settings. Use text input for commands until a Creole or French speech pack is validated.</string>
+    <string name="voice_wake_active">Wake word active. Voice commands still require a validated Creole or French pack; use text input for now.</string>
+    <string name="voice_say_wake">Say “%1$s”</string>
+    <string name="voice_ready_tap_mic">Ready. Tap the mic to talk.</string>
+    <string name="voice_listening">Listening…</string>
 </resources>
