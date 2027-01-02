@@ -183,7 +183,7 @@ class JarvisService : Service() {
         lastResult = null
         JarvisAccessibilityService.instance?.island?.hide()
         state = State.IDLE
-        update("Ready")
+        update(getString(R.string.phase_ready))
         resumeListening()
     }
     /** Set in onDestroy; stops late callbacks (speech finishing, models loading) from listening again. */
@@ -207,7 +207,7 @@ class JarvisService : Service() {
         createChannel()
         try {
             ServiceCompat.startForeground(
-                this, NOTIFICATION_ID, notification("Starting…"),
+                this, NOTIFICATION_ID, notification(getString(R.string.status_starting)),
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0
             )
         } catch (e: Exception) {
@@ -231,7 +231,7 @@ class JarvisService : Service() {
                 stopSpeaking()
                 state = State.IDLE
                 island { it.hide() }
-                update("Cancelled")
+                update(getString(R.string.state_cancelled))
                 if (settings.switchedOn) {
                     resumeListening()
                 }
@@ -279,9 +279,9 @@ class JarvisService : Service() {
     private fun onRuntimeStatus(s: EmbeddedRuntime.Status) {
         if (destroyed || state != State.IDLE) return
         when (s.phase) {
-            EmbeddedRuntime.Phase.DOWNLOADING -> update("Downloading the on-device model… ${if (s.percent >= 0) "${s.percent}%" else s.detail}")
+            EmbeddedRuntime.Phase.DOWNLOADING -> update(if (s.percent >= 0) getString(R.string.runtime_downloading_percent, s.percent, s.detail) else getString(R.string.runtime_downloading, s.detail))
             EmbeddedRuntime.Phase.FAILED, EmbeddedRuntime.Phase.NO_MODEL -> if (s.detail.isNotBlank()) update(s.detail)
-            EmbeddedRuntime.Phase.STOPPED -> if (runtime.hasModel()) update("On-device model ready. Say \"${settings.wakePromptPhrase}\"")
+            EmbeddedRuntime.Phase.STOPPED -> if (runtime.hasModel()) update(getString(R.string.runtime_ready_wake, settings.wakePromptPhrase))
             else -> Unit
         }
     }
@@ -290,8 +290,8 @@ class JarvisService : Service() {
         if (destroyed || state != State.IDLE) return
         when (problem) {
             "ok" -> update(getString(R.string.voice_say_wake, settings.wakePromptPhrase))
-            "blocked" -> update("Android is blocking the microphone. Open Jarvis once, then try again.")
-            else -> update("Microphone busy. Reconnecting…")
+            "blocked" -> update(getString(R.string.microphone_blocked))
+            else -> update(getString(R.string.microphone_busy))
         }
     }
 
@@ -417,7 +417,7 @@ class JarvisService : Service() {
             state = State.IDLE
             voice.cancelCommand()
             island { it.hide() }
-            update(said ?: "Okay")
+            update(said ?: getString(R.string.generic_ok))
             resumeListening()
         } else {
             // Talking over Jarvis: stop the speech and listen. A running task is only replaced if a command follows.
@@ -485,8 +485,8 @@ class JarvisService : Service() {
             }
             text.isNullOrBlank() -> {
                 state = State.IDLE
-                update("Didn't catch that")
-                say("Sorry, I didn't catch that.", interruptible = true, public = true) { island { it.hide() }; resumeListening() }
+                update(getString(R.string.speech_not_caught))
+                say(getString(R.string.speech_not_caught_spoken), interruptible = true, public = true) { island { it.hide() }; resumeListening() }
             }
             VoiceInput.isStopCommand(text) -> {
                 val said = cancelForeground()
@@ -513,8 +513,8 @@ class JarvisService : Service() {
         if (models.isEmpty()) {
             return AgentResult(
                 false,
-                if (settings.modelsInOrder().isEmpty()) "No AI model is set up yet."
-                else "None of your models can be used in ${settings.aiMode.name.lowercase()} mode.",
+                if (settings.modelsInOrder().isEmpty()) getString(R.string.no_ai_model_setup)
+                else getString(R.string.no_model_available_mode, settings.aiMode.name.lowercase()),
             )
         }
 
@@ -544,7 +544,7 @@ class JarvisService : Service() {
 
             try {
                 main.post {
-                    if (!isStale(id) && !destroyed) update("Thinking with ${profile.name}…")
+                    if (!isStale(id) && !destroyed) update(getString(R.string.thinking_with_model, profile.name))
                 }
 
                 // Notes the user asked Jarvis to keep go in the message, not the system prompt, so the system prompt stays cacheable.
@@ -569,7 +569,7 @@ class JarvisService : Service() {
                 streamerFor = streamer?.let { id to it }
                 history.step(id, "Requested an answer from ${profile.name}.")
                 val turn = try {
-                    if (locked || isStale(id) || (settings.aiMode == AiMode.OFFLINE && profile.runtimeClient == null)) return AgentResult(false, "Task stopped.")
+                    if (locked || isStale(id) || (settings.aiMode == AiMode.OFFLINE && profile.runtimeClient == null)) return AgentResult(false, getString(R.string.task_stopped))
                     session.send(message, emptyList()) { delta -> streamer?.onDelta(delta) }
                 } finally {
                     if (activeSession === session) activeSession = null
