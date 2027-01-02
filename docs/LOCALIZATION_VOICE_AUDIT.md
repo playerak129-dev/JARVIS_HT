@@ -19,9 +19,10 @@ Langues produit : créole haïtien (`ht`) et français (`fr`) uniquement.
 ### Localisation Android
 
 - Ressources ajoutées : `app/src/main/res/values-fr/strings.xml` et `app/src/main/res/values-ht/strings.xml`.
-- Couverture mesurée : **252 clés sur 252** dans `values-fr` et **252 sur 252** dans `values-ht`.
+- Couverture mesurée : **263 clés sur 263** dans `values-fr` et **252 sur 252** dans `values-ht`.
 - Vérification automatisée ponctuelle des clés : aucune clé manquante ou supplémentaire dans les deux langues.
 - Vérification des paramètres de format (`%1$s`, `%1$d`, `%1$.1f`, etc.) : aucun écart entre les ressources de base et les traductions.
+- Les principaux statuts visibles du service (démarrage, microphone, reconnaissance indisponible, modèle local, annulation et sélection du modèle) ont aussi été déplacés vers les ressources localisées.
 - La couverture des fichiers XML est complète au niveau des clés, mais cela ne prouve pas que tous les textes codés en dur, contenus dynamiques ou libellés générés soient localisés.
 - Le dossier hérité `values-hi` est encore présent. Il ne doit pas être supprimé avant vérification des références et de la configuration de langues Android.
 - Des textes codés en dur, exemples, erreurs et descriptions de fournisseurs restent à inventorier et localiser.
@@ -37,7 +38,7 @@ Langues produit : créole haïtien (`ht`) et français (`fr`) uniquement.
 
 ## Prochaines étapes
 
-1. Localiser les textes codés en dur, exemples de commandes, erreurs et descriptions dynamiques encore affichés en anglais.
+1. Continuer l’inventaire des textes codés en dur, exemples de commandes, erreurs et descriptions dynamiques encore affichés en anglais.
 2. Vérifier la configuration Android 13+ des langues proposées et neutraliser proprement les ressources hindi héritées.
 3. Terminer les tests/lint et vérifier que le nouvel échec Maven HTTP 429 est résolu au rerun.
 4. Reprendre l'évaluation de moteurs STT/TTS ht et fr. Aucun moteur ne sera marqué validé sans essais reproductibles sur ARM64.
