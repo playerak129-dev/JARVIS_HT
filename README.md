@@ -1,6 +1,6 @@
 # JARVIS HT
 
-Assistant vocal Android conçu pour le créole haïtien, avec le français et l'anglais comme langues secondaires.
+Assistant vocal Android en cours d'adaptation pour le créole haïtien et le français.
 
 > **État :** code source Android importé dans la branche `dev` depuis le dépôt amont `judejulius/jarvis`, révision `855bdd08be349218248a878b9124d2a02f5cbc4e`. L'importation du code n'est pas une validation de compilation. Aucun APK JARVIS HT n'est encore déclaré validé.
 
@@ -53,7 +53,7 @@ Les modèles vocaux et dépendances peuvent avoir leurs propres licences et cond
 - [x] Importer le code source amont et préserver ses licences.
 - [x] Comparer l'arborescence et les blobs avec la révision source fixe.
 - [x] Documenter l'architecture, les moteurs vocaux candidats et les risques de sécurité.
-- [x] Exécuter compilation, tests unitaires et lint dans CI (292 tests réussis ; 36 avertissements lint).
+- [x] Exécuter compilation, tests unitaires et lint dans CI (316 tests réussis ; 41 avertissements lint).
 - [ ] Vérifier les dépendances natives ARM64 et les modèles.
 - [ ] Implémenter la langue créole et les moteurs validés.
 - [ ] Implémenter et tester la politique d'autorisation des actions Android.
@@ -62,4 +62,4 @@ Les modèles vocaux et dépendances peuvent avoir leurs propres licences et cond
 
 ## État des validations
 
-L'importation est comparée au niveau des arbres et des SHA des blobs. Le build APK debug et les 292 tests unitaires passent dans GitHub Actions ; lint signale 36 avertissements. Aucun test sur téléphone ni validation des moteurs créoles n'est encore déclaré réussi. Voir [docs/IMPORT_STATUS.md](docs/IMPORT_STATUS.md).
+L'importation est comparée au niveau des arbres et des SHA des blobs. Le build APK debug et les 316 tests unitaires passent dans GitHub Actions ; lint signale 41 avertissements. Aucun test sur téléphone ni validation des moteurs créoles n'est encore déclaré réussi. Voir [docs/IMPORT_STATUS.md](docs/IMPORT_STATUS.md).
