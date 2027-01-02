@@ -36,6 +36,9 @@ object VoiceLanguageCatalog {
 
     fun all(): List<LanguagePack> = packs
     fun downloadable(): List<LanguagePack> = packs.filter { it.isDownloadable }
+
+    /** Voice commands are enabled only when a certified pack and its recognizer are both present. */
+    fun canUseForCommands(recognizerReady: Boolean): Boolean = recognizerReady && downloadable().isNotEmpty()
     fun downloadable(language: Language): LanguagePack? =
         packs.firstOrNull { it.language == language && it.isDownloadable }
 }
