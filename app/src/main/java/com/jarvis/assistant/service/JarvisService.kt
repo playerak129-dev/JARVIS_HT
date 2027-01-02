@@ -514,7 +514,7 @@ class JarvisService : Service() {
             return AgentResult(
                 false,
                 if (settings.modelsInOrder().isEmpty()) getString(R.string.no_ai_model_setup)
-                else getString(R.string.no_model_available_mode, settings.aiMode.name.lowercase()),
+                else getString(R.string.no_model_available_mode, getString(when (settings.aiMode) { AiMode.AUTO -> R.string.mode_auto; AiMode.ONLINE -> R.string.mode_online; AiMode.OFFLINE -> R.string.mode_offline })),
             )
         }
 
