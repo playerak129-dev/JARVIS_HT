@@ -8,7 +8,7 @@ class HaitianTextNormalizerTest {
     fun recognitionCollapsesWhitespaceWithoutChangingWords() {
         assertEquals(
             "Bonjou, kijan ou ye?",
-            HaitianTextNormalizer.normalizeForRecognition("  Bonjou,\\n\\t kijan   ou ye?  "),
+            HaitianTextNormalizer.normalizeForRecognition("  Bonjou,\n\t kijan   ou ye?  "),
         )
     }
 
@@ -30,12 +30,12 @@ class HaitianTextNormalizerTest {
     fun recognitionUsesCanonicalUnicodeComposition() {
         assertEquals(
             "kreyòl",
-            HaitianTextNormalizer.normalizeForRecognition("kreyòl"),
+            HaitianTextNormalizer.normalizeForRecognition("kreyol\u006f\u0300"),
         )
     }
 
     @Test
     fun emptyInputStaysEmpty() {
-        assertEquals("", HaitianTextNormalizer.normalizeForRecognition("  \\n  "))
+        assertEquals("", HaitianTextNormalizer.normalizeForRecognition("  \n  "))
     }
 }
