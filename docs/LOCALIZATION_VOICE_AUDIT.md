@@ -19,8 +19,10 @@ Langues produit : créole haïtien (`ht`) et français (`fr`) uniquement.
 ### Localisation Android
 
 - Ressources ajoutées : `app/src/main/res/values-fr/strings.xml` et `app/src/main/res/values-ht/strings.xml`.
-- Couverture mesurée sur les ressources de base : **94 clés traduites sur 245** dans chaque langue (environ 38 %).
-- Les clés restantes retombent encore sur les chaînes anglaises. La localisation de l'application est donc partielle, pas complète.
+- Couverture mesurée : **252 clés sur 252** dans `values-fr` et **252 sur 252** dans `values-ht`.
+- Vérification automatisée ponctuelle des clés : aucune clé manquante ou supplémentaire dans les deux langues.
+- Vérification des paramètres de format (`%1$s`, `%1$d`, `%1$.1f`, etc.) : aucun écart entre les ressources de base et les traductions.
+- La couverture des fichiers XML est complète au niveau des clés, mais cela ne prouve pas que tous les textes codés en dur, contenus dynamiques ou libellés générés soient localisés.
 - Le dossier hérité `values-hi` est encore présent. Il ne doit pas être supprimé avant vérification des références et de la configuration de langues Android.
 - Des textes codés en dur, exemples, erreurs et descriptions de fournisseurs restent à inventorier et localiser.
 - Kokoro et certaines voix cloud restent visibles comme moteurs génériques de synthèse. Leur disponibilité ne doit pas être interprétée comme une certification ht/fr.
@@ -29,17 +31,17 @@ Langues produit : créole haïtien (`ht`) et français (`fr`) uniquement.
 
 - Le workflow 89 a réussi la compilation APK debug et le job de vérification ARM64.
 - Le job tests/lint du run 89 n'a pas atteint l'exécution des tests : Maven Central a renvoyé HTTP 429 lors du téléchargement de `org.robolectric:nativeruntime-dist-compat:1.0.16`. C'est une limitation de résolution de dépendance sur le runner, pas un échec de test constaté.
+- Le workflow 112 a été lancé après les traductions complètes et la correction du paramètre `%1$.1f`. Son résultat reste à confirmer.
 - Le workflow CI a été modifié pour réessayer uniquement les échecs HTTP 429. Les autres erreurs de tests ou de lint restent bloquantes.
 - Une compilation CI ne remplace pas l'installation et les essais sur un appareil Android ARM64 réel. Aucun test vocal physique ne permet encore de certifier les packs.
 
 ## Prochaines étapes
 
-1. Compléter les 151 clés restantes dans les ressources françaises et créoles, puis vérifier automatiquement la parité des clés et les paramètres de format.
-2. Localiser les textes codés en dur et les exemples de commandes.
-3. Vérifier la configuration Android 13+ des langues proposées et neutraliser proprement les ressources hindi héritées.
-4. Repasser les tests/lint après la modification du workflow.
-5. Reprendre l'évaluation de moteurs STT/TTS ht et fr. Aucun moteur ne sera marqué validé sans essais reproductibles sur ARM64.
-6. Effectuer les essais sur téléphone avant toute activation de la commande vocale.
+1. Localiser les textes codés en dur, exemples de commandes, erreurs et descriptions dynamiques encore affichés en anglais.
+2. Vérifier la configuration Android 13+ des langues proposées et neutraliser proprement les ressources hindi héritées.
+3. Terminer les tests/lint et vérifier que le nouvel échec Maven HTTP 429 est résolu au rerun.
+4. Reprendre l'évaluation de moteurs STT/TTS ht et fr. Aucun moteur ne sera marqué validé sans essais reproductibles sur ARM64.
+5. Effectuer les essais sur téléphone avant toute activation de la commande vocale.
 
 ## Règles de validation
 
