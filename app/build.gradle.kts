@@ -49,7 +49,9 @@ android {
     }
     // Lists the app's languages so Android 13+ offers Jarvis under Settings > Apps > Language.
     androidResources {
-        generateLocaleConfig = true
+        // A hand-maintained localeConfig limits Android 13+ choices to ht and fr.
+        // Automatic generation conflicts with the explicit manifest localeConfig.
+        generateLocaleConfig = false
     }
 
     buildFeatures {
