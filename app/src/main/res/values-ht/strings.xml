@@ -95,7 +95,7 @@
     <string name="previous">Anvan</string>
     <string name="next">Apre</string>
     <string name="ob_welcome_title">Bonjou, mwen se JARVIS</string>
-    <string name="ob_welcome_body">Mwen ka fè kèk travay sou telefòn ou. Di « Hey Jarvis » epi di m sa ou bezwen: voye yon mesaj, louvri yon aplikasyon oswa chanje yon paramèt.
+    <string name="ob_welcome_body">Mwen ka ede w fè travay sou telefòn ou. Rekonesans kòmand vokal an kreyòl ayisyen ak franse toujou ap pase validasyon. Pou kounye a, ekri kòmand ou yo.
 
 Ann mete asistan an kanpe. Sa pran anviwon de minit.</string>
     <string name="ob_mic_title">Kite m tande w</string>
@@ -114,7 +114,7 @@ Sou Samsung, Xiaomi ak kèk lòt telefòn, mete batri JARVIS sou « San limit »
     <string name="ob_model_title">Konekte sèvo mwen</string>
     <string name="ob_model_body_none">Chwazi IA ki pral reflechi a: Claude, OpenAI oswa yon modèl sou òdinatè ou ak LM Studio oswa Ollama. Ou ka ajoute lòt modèl epi chwazi youn kòm prensipal pita.</string>
     <string name="ob_done_title">Tout sistèm yo pare</string>
-    <string name="ob_done_body">Di « Hey Jarvis » nenpòt lè, oswa peze mikwofòn nan aplikasyon an. Ou ka ekri kòmand ou yo tou.</string>
+    <string name="ob_done_body">JARVIS pare pou resevwa kòmand ou ekri. Rekonesans vokal an kreyòl ayisyen ak franse ap aktive apre validasyon.</string>
     <string name="item_mic_title">Mikwofòn</string>
     <string name="item_mic_sub">Pou JARVIS ka tande w</string>
     <string name="item_control_title">Kontwòl telefòn</string>
@@ -157,4 +157,11 @@ Sou Samsung, Xiaomi ak kèk lòt telefòn, mete batri JARVIS sou « San limit »
     <string name="step_of">Etap %1$d sou %2$d
 
 %3$s</string>
+    <string name="voice_commands_paused">Kòmand vokal yo kanpe jiskaske yon pake rekonesans an kreyòl ayisyen oswa franse valide. Pou kounye a, ekri kòmand ou yo.</string>
+    <string name="voice_text_only_ready">Pare. Ekri kòmand ou yo jiskaske yon pake vokal an kreyòl oswa franse valide.</string>
+    <string name="voice_wake_download">Telechaje detektè mo aktivasyon an nan paramèt yo. Pou kounye a, ekri kòmand ou yo.</string>
+    <string name="voice_wake_active">Detektè mo aktivasyon an limen. Kòmand vokal yo toujou bezwen yon pake kreyòl oswa franse ki valide. Ekri kòmand ou yo pou kounye a.</string>
+    <string name="voice_say_wake">Di « %1$s »</string>
+    <string name="voice_ready_tap_mic">Pare. Peze mikwofòn nan pou pale.</string>
+    <string name="voice_listening">Ap koute…</string>
 </resources>
