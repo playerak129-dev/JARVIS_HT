@@ -265,4 +265,15 @@ Yo sèvi ak vwa sekou a pito.</string>
     <string name="lang_hi">Hindi / Hinglish · pa sipòte</string>
     <string name="lang_hi_hint">Ansyen motè Google la pa disponib kòm yon fonksyon JARVIS ki sipòte. Ekri kòmand ou yo jiskaske pake kreyòl ak franse yo valide.</string>
     <string name="lang_en_hint">JARVIS pa sèvi ak ansyen motè anglè san entènèt la ankò pou kòmand yo. Ekri kòmand ou yo jiskaske pake kreyòl ak franse yo valide.</string>
+    <string name="status_starting">Ap demare…</string>
+    <string name="runtime_ready_wake">Modèl ki sou telefòn nan pare. Di « %1$s »</string>
+    <string name="microphone_blocked">Android bloke mikwofòn nan. Ouvri JARVIS yon fwa, epi eseye ankò.</string>
+    <string name="microphone_busy">Mikwofòn nan okipe. Ap rekonekte…</string>
+    <string name="speech_not_caught">Mwen pa t konprann</string>
+    <string name="speech_not_caught_spoken">Eskize m, mwen pa t konprann.</string>
+    <string name="generic_ok">Dakò</string>
+    <string name="no_ai_model_setup">Ou poko mete okenn modèl IA.</string>
+    <string name="no_model_available_mode">Okenn nan modèl ou yo pa ka sèvi nan mòd %1$s la.</string>
+    <string name="thinking_with_model">Ap reflechi ak %1$s…</string>
+    <string name="task_stopped">Travay la sispann.</string>
 </resources>
