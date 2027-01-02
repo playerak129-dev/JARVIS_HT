@@ -261,4 +261,8 @@ La voix de secours a été utilisée.</string>
     <string name="help_groq">Obtenez une clé API sur console.groq.com/keys.</string>
     <string name="help_custom">Tout serveur proposant un point de terminaison /chat/completions compatible avec l’API OpenAI et les appels d’outils.</string>
     <string name="ob_model_body">Je réfléchirai avec %1$s. Vous pourrez ajouter d’autres modèles et changer le modèle principal dans la page Modèles.</string>
+    <string name="lang_en">Anglais · ancien moteur non pris en charge</string>
+    <string name="lang_hi">Hindi / Hinglish · non pris en charge</string>
+    <string name="lang_hi_hint">L’ancien moteur Google n’est pas proposé comme fonction JARVIS prise en charge. Utilisez la saisie texte jusqu’à la validation des packs créole et français.</string>
+    <string name="lang_en_hint">L’ancien moteur anglais hors ligne n’est plus utilisé pour les commandes JARVIS. Utilisez la saisie texte jusqu’à la validation des packs créole et français.</string>
 </resources>
