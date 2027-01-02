@@ -36,7 +36,7 @@ Périmètre produit confirmé : créole haïtien (`ht`) et français (`fr`) uniq
 
 ## Ordre des prochaines étapes
 
-1. Neutraliser les anciens téléchargements anglais/hindi dans l'interface et empêcher le chargement automatique de l'ancien ASR anglais.
+1. Neutraliser les anciens téléchargements anglais/hindi dans l'interface, empêcher le chargement automatique de l'ancien ASR anglais et supprimer le repli implicite vers la reconnaissance Google en anglais tant qu'aucun pack ht/fr n'est certifié.
 2. Vérifier les ressources localisées hindi et les références associées avant retrait.
 3. Traduire l'ensemble des ressources communes en français et en créole haïtien, en conservant exactement les clés et les paramètres de format (`%1$s`, `%1$d`, etc.).
 4. Inventorier puis traduire les textes codés en dur et les exemples de commandes.
