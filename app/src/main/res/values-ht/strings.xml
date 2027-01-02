@@ -218,7 +218,7 @@ Sou Samsung, Xiaomi ak kèk lòt telefòn, mete batri JARVIS sou « San limit »
     <string name="voice_speed">Vitès %1$.2f×</string>
     <string name="kokoro_not_downloaded">Telechaje vwa Kokoro a anvan. Antretan, JARVIS ap sèvi ak vwa sistèm nan.</string>
     <string name="speaking_ellipsis">Ap pale…</string>
-    <string name="kokoro_slow">Sou telefòn sa a, Kokoro ka pran plizyè segonn pou pwodui yon segonn pawòl epi fè poz ant fraz yo.</string>
+    <string name="kokoro_slow">Sou telefòn sa a, Kokoro pran %1$.1f segonn pou pwodui yon segonn pawòl, sa ka kreye poz ant fraz yo.</string>
     <string name="played_backup">%1$s
 Yo sèvi ak vwa sekou a pito.</string>
     <string name="kokoro_problem">Pwoblèm Kokoro : %1$s</string>
