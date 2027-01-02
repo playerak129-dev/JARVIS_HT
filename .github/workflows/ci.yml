@@ -50,7 +50,24 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
 
       - name: Unit tests and lint
-        run: bash ./gradlew testDebugUnitTest lintDebug
+        shell: bash
+        run: |
+          # Maven Central occasionally rate-limits hosted runners (HTTP 429).
+          # Retry only that transient failure; real test/lint failures stay red immediately.
+          for attempt in 1 2 3; do
+            set +e
+            bash ./gradlew testDebugUnitTest lintDebug 2>&1 | tee /tmp/jarvis-test-lint.log
+            status=${PIPESTATUS[0]}
+            set -e
+            if [ "$status" -eq 0 ]; then
+              exit 0
+            fi
+            if ! grep -q "Received status code 429" /tmp/jarvis-test-lint.log || [ "$attempt" -eq 3 ]; then
+              exit "$status"
+            fi
+            echo "Maven Central returned HTTP 429; retrying after 30 seconds (attempt $attempt/3)."
+            sleep 30
+          done
 
       - name: Upload test and lint reports
         uses: actions/upload-artifact@v4
