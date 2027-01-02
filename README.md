@@ -11,8 +11,9 @@ Adapter le projet Android open source [judejulius/jarvis](https://github.com/jud
 ## Langues ciblées
 
 - **Kreyòl ayisyen (ht-HT) :** langue principale.
-- **Français (fr-FR) :** langue secondaire.
-- **English (en-US) :** langue secondaire.
+- **Français (fr-FR) :** deuxième langue cible.
+
+L'interface héritée contient encore des textes anglais : sa localisation en créole et en français reste à réaliser.
 
 La disponibilité réelle de chaque fonction dépendra des modèles et moteurs validés. Le support d'une langue ne sera pas annoncé avant des tests.
 
