@@ -8,6 +8,12 @@ import org.junit.Test
 
 class VoiceLanguageCatalogTest {
     @Test
+    fun voiceCommandsRequireBothAReadyRecognizerAndACertifiedPack() {
+        assertFalse(VoiceLanguageCatalog.canUseForCommands(recognizerReady = true))
+        assertFalse(VoiceLanguageCatalog.canUseForCommands(recognizerReady = false))
+    }
+
+    @Test
     fun onlyHaitianCreoleAndFrenchAreInScope() {
         assertEquals(setOf("ht", "fr"), VoiceLanguageCatalog.all().map { it.language.tag }.toSet())
     }
