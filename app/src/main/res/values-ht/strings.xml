@@ -94,4 +94,67 @@
     <string name="memories_empty">Pa gen anyen ki anrejistre nan memwa.</string>
     <string name="previous">Anvan</string>
     <string name="next">Apre</string>
+    <string name="ob_welcome_title">Bonjou, mwen se JARVIS</string>
+    <string name="ob_welcome_body">Mwen ka fè kèk travay sou telefòn ou. Di « Hey Jarvis » epi di m sa ou bezwen: voye yon mesaj, louvri yon aplikasyon oswa chanje yon paramèt.
+
+Ann mete asistan an kanpe. Sa pran anviwon de minit.</string>
+    <string name="ob_mic_title">Kite m tande w</string>
+    <string name="ob_mic_body">Mwen bezwen mikwofòn nan pou m ka detekte « Hey Jarvis » ak kòmand ou yo. Deteksyon mo aktivasyon an fèt nèt sou telefòn ou.</string>
+    <string name="ob_control_title">Pèmèt mwen sèvi ak telefòn ou</string>
+    <string name="ob_control_body">Pou m peze, ekri epi fè ekran an defile pou ou, Android mande pou aktive JARVIS nan paramèt aksè yo:
+
+1. Peze Louvri paramèt yo anba a
+2. Chèche Aplikasyon ki enstale yo (oswa telechaje yo)
+3. Peze Kontwòl telefòn JARVIS epi aktive l</string>
+    <string name="ob_control_note">Opsyon an gri oswa li di « Paramèt bloke »? Louvri enfòmasyon aplikasyon JARVIS la, peze ⋮ anlè a, chwazi « Pèmèt paramèt bloke yo », epi eseye ankò.</string>
+    <string name="ob_bg_title">Rete aktif nan fon an</string>
+    <string name="ob_bg_body">Pèmèt JARVIS fonksyone nan fon an pou l ka toujou detekte « Hey Jarvis » lè ekran an etenn.
+
+Sou Samsung, Xiaomi ak kèk lòt telefòn, mete batri JARVIS sou « San limit » tou.</string>
+    <string name="ob_model_title">Konekte sèvo mwen</string>
+    <string name="ob_model_body_none">Chwazi IA ki pral reflechi a: Claude, OpenAI oswa yon modèl sou òdinatè ou ak LM Studio oswa Ollama. Ou ka ajoute lòt modèl epi chwazi youn kòm prensipal pita.</string>
+    <string name="ob_done_title">Tout sistèm yo pare</string>
+    <string name="ob_done_body">Di « Hey Jarvis » nenpòt lè, oswa peze mikwofòn nan aplikasyon an. Ou ka ekri kòmand ou yo tou.</string>
+    <string name="item_mic_title">Mikwofòn</string>
+    <string name="item_mic_sub">Pou JARVIS ka tande w</string>
+    <string name="item_control_title">Kontwòl telefòn</string>
+    <string name="item_control_sub">Pèmèt JARVIS peze, ekri epi fè ekran an defile pou ou</string>
+    <string name="item_bg_title">Fonksyònman nan fon an</string>
+    <string name="item_bg_sub">Kenbe JARVIS ap koute menm lè ekran an etenn</string>
+    <string name="toast_a11y">Peze « Aplikasyon ki enstale yo » (oswa « Aplikasyon ki telechaje yo »), apre sa « Kontwòl telefòn JARVIS », epi aktive l.</string>
+    <string name="toast_battery">Chèche JARVIS nan lis la epi chwazi « Pa optimize » oswa « San limit ».</string>
+    <string name="unpacking">Ap dekonprese…</string>
+    <string name="downloading_percent">Ap telechaje… %1$d%%</string>
+    <string name="download_failed">Telechajman an echwe: %1$s</string>
+    <string name="item_installed">%1$s enstale</string>
+    <string name="state_speaking">Ap pale</string>
+    <string name="state_failed">Travay la pa reyisi</string>
+    <string name="go_ahead">M ap koute w.</string>
+    <string name="stop_talking">Sispann pale</string>
+    <string name="history_intro">Peze sou yon travay pou wè chak etap. Kenbe dwèt ou sou yon travay pou efase l.</string>
+    <string name="memories_intro">Nòt ou te mande JARVIS kenbe nan memwa. Peze sou yon nòt pou modifye l, kenbe dwèt ou sou li pou efase l.</string>
+    <string name="clear_history">Efase istwa travay yo</string>
+    <string name="delete_everything">Efase tout bagay</string>
+    <string name="load_failed">Pa t kapab chaje eleman ki anrejistre yo.</string>
+    <string name="update_failed">Pa t kapab mete eleman ki anrejistre yo ajou.</string>
+    <string name="edit_note">Modifye nòt la</string>
+    <string name="delete_memory">Efase memwa sa a?
+
+%1$s</string>
+    <string name="confirm_clear_history">Efase tout travay ki anrejistre yo ak tout etap yo?</string>
+    <string name="confirm_clear_all">Efase tout sa JARVIS sonje? Ou pap kapab defèt aksyon sa a.</string>
+    <string name="detail_app_name">Non aplikasyon an</string>
+    <string name="detail_how_to_answer">Fason pou reponn</string>
+    <string name="detail_note">Nòt</string>
+    <string name="state_completed">Fini</string>
+    <string name="state_failed_task">Echwe</string>
+    <string name="state_running">Ap fèt</string>
+    <string name="state_interrupted">Entèwonp</string>
+    <string name="state_cancelled">Anile</string>
+    <string name="loading_steps">Ap chaje etap yo…</string>
+    <string name="steps_load_failed">Pa t kapab chaje etap ki anrejistre yo.</string>
+    <string name="no_steps">Pa gen etap ki te anrejistre pou travay sa a.</string>
+    <string name="step_of">Etap %1$d sou %2$d
+
+%3$s</string>
 </resources>
