@@ -256,8 +256,8 @@
     <string name="runtime_ready_wake">On-device model ready. Say “%1$s”</string>
     <string name="microphone_blocked">Android is blocking the microphone. Open JARVIS once, then try again.</string>
     <string name="microphone_busy">Microphone busy. Reconnecting…</string>
-    <string name="speech_not_caught">Didn't catch that</string>
-    <string name="speech_not_caught_spoken">Sorry, I didn't catch that.</string>
+    <string name="speech_not_caught">Didn\'t catch that</string>
+    <string name="speech_not_caught_spoken">Sorry, I didn\'t catch that.</string>
     <string name="generic_ok">Okay</string>
     <string name="no_ai_model_setup">No AI model is set up yet.</string>
     <string name="no_model_available_mode">None of your models can be used in %1$s mode.</string>
