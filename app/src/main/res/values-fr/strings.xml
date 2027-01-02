@@ -265,4 +265,15 @@ La voix de secours a été utilisée.</string>
     <string name="lang_hi">Hindi / Hinglish · non pris en charge</string>
     <string name="lang_hi_hint">L’ancien moteur Google n’est pas proposé comme fonction JARVIS prise en charge. Utilisez la saisie texte jusqu’à la validation des packs créole et français.</string>
     <string name="lang_en_hint">L’ancien moteur anglais hors ligne n’est plus utilisé pour les commandes JARVIS. Utilisez la saisie texte jusqu’à la validation des packs créole et français.</string>
+    <string name="status_starting">Démarrage…</string>
+    <string name="runtime_ready_wake">Modèle sur l’appareil prêt. Dites « %1$s »</string>
+    <string name="microphone_blocked">Android bloque l’accès au microphone. Ouvrez JARVIS une fois, puis réessayez.</string>
+    <string name="microphone_busy">Microphone occupé. Reconnexion…</string>
+    <string name="speech_not_caught">Je n’ai pas compris</string>
+    <string name="speech_not_caught_spoken">Désolé, je n’ai pas compris.</string>
+    <string name="generic_ok">D’accord</string>
+    <string name="no_ai_model_setup">Aucun modèle d’IA n’est encore configuré.</string>
+    <string name="no_model_available_mode">Aucun de vos modèles ne peut être utilisé en mode %1$s.</string>
+    <string name="thinking_with_model">Réflexion avec %1$s…</string>
+    <string name="task_stopped">Tâche arrêtée.</string>
 </resources>
