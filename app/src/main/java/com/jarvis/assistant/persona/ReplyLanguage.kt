@@ -1,36 +1,17 @@
 package com.jarvis.assistant.persona
 
-import java.util.Locale
-
 /**
- * The language Jarvis answers in. Its voices speak English, so answers are always English: in Hindi mode only the
- * listening changes (Google's Hindi recognizer), never the reply. Models are told so explicitly, because a request,
- * a remembered note or the screen (Hindi video titles, say) containing Hindi otherwise makes them switch.
+ * Product response-language policy.
+ *
+ * The legacy preference still contains "en" or "hi" on upgraded installs. It is deliberately not
+ * used to select a product response language: JARVIS HT supports Haitian Creole and French only.
+ * Until an explicit language selector is added, match the language used by the person and default
+ * to Haitian Creole when it is unclear.
  */
 object ReplyLanguage {
-
-    /** One line for the model, given with every request. [speechLanguage] is "en" or "hi" (see Settings). */
-    fun instruction(speechLanguage: String): String =
-        if (speechLanguage == "hi") {
-            "The user may speak Hindi or Hinglish. Understand it, but always answer in English, in Latin letters, " +
-                "because your voice speaks English only."
-        } else {
-            "Always answer in English, even when the request, the screen or earlier messages contain Hindi or another language."
-        }
-
-    /**
-     * The language Google's recognizer listens for. English is asked for by name: left unset, the recognizer uses the
-     * phone's language, so a phone set to Hindi heard English commands as Hindi.
-     */
-    fun recognizerTag(speechLanguage: String, phone: Locale = Locale.getDefault()): String = when {
-        speechLanguage == "hi" -> "hi-IN"
-        else -> englishTag(phone)
-    }
-
-    /** English for the phone's region where that is a common variant (India, UK...), otherwise US English. */
-    fun englishTag(phone: Locale = Locale.getDefault()): String = when {
-        phone.language == "en" && phone.country.isNotEmpty() -> "en-${phone.country}"
-        phone.country == "IN" -> "en-IN"
-        else -> "en-US"
-    }
+    fun instruction(legacySpeechLanguage: String): String =
+        "Answer in Haitian Creole or French, matching the language used by the user. " +
+            "If the user's language is unclear, answer in Haitian Creole. " +
+            "Keep the reply natural and concise. Do not switch to English or Hindi. " +
+            "If the user asks about text in another language, explain it in Haitian Creole or French."
 }
