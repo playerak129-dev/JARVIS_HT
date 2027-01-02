@@ -289,7 +289,7 @@ class JarvisService : Service() {
     private fun onMicProblem(problem: String) {
         if (destroyed || state != State.IDLE) return
         when (problem) {
-            "ok" -> update("Say \"${settings.wakePromptPhrase}\"")
+            "ok" -> update(getString(R.string.voice_say_wake, settings.wakePromptPhrase))
             "blocked" -> update("Android is blocking the microphone. Open Jarvis once, then try again.")
             else -> update("Microphone busy. Reconnecting…")
         }
@@ -1093,7 +1093,7 @@ class JarvisService : Service() {
             when {
                 error != null -> update(error)
                 !settings.wakeWordEnabled -> { voice.stop(); update(getString(R.string.voice_ready_tap_mic)) }
-                !voice.hasWakeWord -> update("Ready. Download the wake word in Settings to use \"${settings.wakePromptPhrase}\".")
+                !voice.hasWakeWord -> update(getString(R.string.voice_wake_download))
                 else -> { voice.start(); update("Say \"${settings.wakePromptPhrase}\"") }
             }
         }
