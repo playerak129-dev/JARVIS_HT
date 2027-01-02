@@ -95,7 +95,7 @@
     <string name="previous">Précédent</string>
     <string name="next">Suivant</string>
     <string name="ob_welcome_title">Bonjour, je suis JARVIS</string>
-    <string name="ob_welcome_body">Je peux effectuer des tâches sur votre téléphone. Dites « Hey Jarvis » et indiquez ce dont vous avez besoin : envoyer un message, ouvrir une application ou modifier un réglage.
+    <string name="ob_welcome_body">Je peux vous aider à effectuer des tâches sur votre téléphone. La reconnaissance des commandes vocales en créole haïtien et en français est encore en validation. Utilisez la saisie texte pour le moment.
 
 Configurons l’assistant. Cela prend environ deux minutes.</string>
     <string name="ob_mic_title">Laissez-moi vous entendre</string>
@@ -114,7 +114,7 @@ Sur Samsung, Xiaomi et certains autres téléphones, réglez aussi la batterie d
     <string name="ob_model_title">Connecter mon cerveau</string>
     <string name="ob_model_body_none">Choisissez l’IA qui réfléchira : Claude, OpenAI ou un modèle sur votre ordinateur avec LM Studio ou Ollama. Vous pourrez en ajouter d’autres et choisir le modèle principal plus tard.</string>
     <string name="ob_done_title">Système prêt</string>
-    <string name="ob_done_body">Dites « Hey Jarvis » ou touchez le microphone dans l’application. Vous pouvez aussi saisir vos commandes.</string>
+    <string name="ob_done_body">JARVIS est prêt à recevoir des commandes écrites. La reconnaissance vocale en créole haïtien et en français sera activée après validation.</string>
     <string name="item_mic_title">Microphone</string>
     <string name="item_mic_sub">Pour que JARVIS puisse vous entendre</string>
     <string name="item_control_title">Contrôle du téléphone</string>
@@ -157,4 +157,11 @@ Sur Samsung, Xiaomi et certains autres téléphones, réglez aussi la batterie d
     <string name="step_of">Étape %1$d sur %2$d
 
 %3$s</string>
+    <string name="voice_commands_paused">Les commandes vocales sont suspendues jusqu’à la validation d’un pack de reconnaissance en créole haïtien ou en français. Utilisez la saisie texte pour le moment.</string>
+    <string name="voice_text_only_ready">Prêt. Utilisez la saisie texte jusqu’à la validation d’un pack vocal créole ou français.</string>
+    <string name="voice_wake_download">Téléchargez le détecteur de mot d’activation hors ligne dans les paramètres. Utilisez la saisie texte pour le moment.</string>
+    <string name="voice_wake_active">Détection du mot d’activation active. Les commandes vocales attendent encore un pack créole ou français validé. Utilisez la saisie texte.</string>
+    <string name="voice_say_wake">Dites « %1$s »</string>
+    <string name="voice_ready_tap_mic">Prêt. Touchez le microphone pour parler.</string>
+    <string name="voice_listening">Écoute…</string>
 </resources>
