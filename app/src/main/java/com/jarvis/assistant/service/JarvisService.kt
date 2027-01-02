@@ -245,7 +245,7 @@ class JarvisService : Service() {
             ACTION_WAKE_SETTINGS -> {
                 voice.customWakePhrase = settings.customWakePhrase
                 if (state == State.IDLE && voice.hasWakeWord && settings.wakeWordEnabled) {
-                    update("Say \"${settings.wakePromptPhrase}\"")
+                    update(getString(R.string.voice_say_wake, settings.wakePromptPhrase))
                 }
             }
             ACTION_LISTEN -> if (state == State.IDLE) onWakeWord()
@@ -434,12 +434,12 @@ class JarvisService : Service() {
         if (!useOfflineAsr) {
             state = State.IDLE
             voice.stop()
-            update("Voice commands are paused until a Haitian Creole or French speech pack is validated. Use text input for now.")
+            update(getString(R.string.voice_commands_paused))
             resumeListening()
             return
         }
         state = State.LISTENING_COMMAND
-        update("Listening…")
+        update(getString(R.string.voice_listening))
         speaker.warmUp() // load the voice now, so the reply has no delay
         island { it.listening(if (useOfflineAsr) ({ voice.partialText }) else null, { voice.level }) }
         if (useOfflineAsr) {
@@ -458,7 +458,7 @@ class JarvisService : Service() {
             // Defensive fallback: never silently route an unsupported language to Google's recognizer.
             state = State.IDLE
             voice.stop()
-            update("Voice commands are paused until a Haitian Creole or French speech pack is validated. Use text input for now.")
+            update(getString(R.string.voice_commands_paused))
         }
     }
 
@@ -1076,11 +1076,11 @@ class JarvisService : Service() {
                 voice.wakeEnabled = settings.wakeWordEnabled
                 when {
                     error != null -> update(error)
-                    !settings.wakeWordEnabled -> { voice.stop(); update("Ready. Use text input for commands until a Creole or French speech pack is validated.") }
-                    !voice.hasWakeWord -> update("Download the offline wake-word detector in Settings. Use text input for commands until a Creole or French speech pack is validated.")
+                    !settings.wakeWordEnabled -> { voice.stop(); update(getString(R.string.voice_text_only_ready)) }
+                    !voice.hasWakeWord -> update(getString(R.string.voice_wake_download))
                     else -> {
                         voice.start()
-                        update("Wake word active. Voice commands still require a validated Creole or French pack; use text input for now.")
+                        update(getString(R.string.voice_wake_active))
                     }
                 }
             }
@@ -1092,7 +1092,7 @@ class JarvisService : Service() {
             voice.wakeEnabled = settings.wakeWordEnabled
             when {
                 error != null -> update(error)
-                !settings.wakeWordEnabled -> { voice.stop(); update("Ready. Tap the mic to talk.") }
+                !settings.wakeWordEnabled -> { voice.stop(); update(getString(R.string.voice_ready_tap_mic)) }
                 !voice.hasWakeWord -> update("Ready. Download the wake word in Settings to use \"${settings.wakePromptPhrase}\".")
                 else -> { voice.start(); update("Say \"${settings.wakePromptPhrase}\"") }
             }
