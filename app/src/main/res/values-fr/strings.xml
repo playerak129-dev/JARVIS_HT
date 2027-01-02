@@ -94,4 +94,67 @@
     <string name="memories_empty">Aucune mémoire enregistrée.</string>
     <string name="previous">Précédent</string>
     <string name="next">Suivant</string>
+    <string name="ob_welcome_title">Bonjour, je suis JARVIS</string>
+    <string name="ob_welcome_body">Je peux effectuer des tâches sur votre téléphone. Dites « Hey Jarvis » et indiquez ce dont vous avez besoin : envoyer un message, ouvrir une application ou modifier un réglage.
+
+Configurons l’assistant. Cela prend environ deux minutes.</string>
+    <string name="ob_mic_title">Laissez-moi vous entendre</string>
+    <string name="ob_mic_body">J’ai besoin du microphone pour détecter « Hey Jarvis » et vos commandes. La détection du mot d’activation se fait entièrement sur votre téléphone.</string>
+    <string name="ob_control_title">Autorisez-moi à utiliser votre téléphone</string>
+    <string name="ob_control_body">Pour toucher, saisir du texte et faire défiler l’écran à votre place, Android vous demande d’activer JARVIS dans les paramètres d’accessibilité :
+
+1. Touchez Ouvrir les paramètres ci-dessous
+2. Trouvez Applications installées (ou téléchargées)
+3. Touchez Contrôle du téléphone JARVIS et activez-le</string>
+    <string name="ob_control_note">Option grisée ou message « Paramètre restreint » ? Ouvrez les informations de l’application JARVIS, touchez ⋮ en haut, choisissez « Autoriser les paramètres restreints », puis réessayez.</string>
+    <string name="ob_bg_title">Rester actif en arrière-plan</string>
+    <string name="ob_bg_body">Autorisez JARVIS à fonctionner en arrière-plan pour détecter « Hey Jarvis » lorsque l’écran est éteint.
+
+Sur Samsung, Xiaomi et certains autres téléphones, réglez aussi la batterie de JARVIS sur « Sans restriction ».</string>
+    <string name="ob_model_title">Connecter mon cerveau</string>
+    <string name="ob_model_body_none">Choisissez l’IA qui réfléchira : Claude, OpenAI ou un modèle sur votre ordinateur avec LM Studio ou Ollama. Vous pourrez en ajouter d’autres et choisir le modèle principal plus tard.</string>
+    <string name="ob_done_title">Système prêt</string>
+    <string name="ob_done_body">Dites « Hey Jarvis » ou touchez le microphone dans l’application. Vous pouvez aussi saisir vos commandes.</string>
+    <string name="item_mic_title">Microphone</string>
+    <string name="item_mic_sub">Pour que JARVIS puisse vous entendre</string>
+    <string name="item_control_title">Contrôle du téléphone</string>
+    <string name="item_control_sub">Permet à JARVIS de toucher, saisir du texte et faire défiler l’écran</string>
+    <string name="item_bg_title">Fonctionnement en arrière-plan</string>
+    <string name="item_bg_sub">Permet à JARVIS de rester à l’écoute écran éteint</string>
+    <string name="toast_a11y">Touchez « Applications installées » (ou « Applications téléchargées »), puis « Contrôle du téléphone JARVIS » et activez-le.</string>
+    <string name="toast_battery">Trouvez JARVIS dans la liste et choisissez « Ne pas optimiser » ou « Sans restriction ».</string>
+    <string name="unpacking">Décompression…</string>
+    <string name="downloading_percent">Téléchargement… %1$d%%</string>
+    <string name="download_failed">Échec du téléchargement : %1$s</string>
+    <string name="item_installed">%1$s installé</string>
+    <string name="state_speaking">Parle</string>
+    <string name="state_failed">Échec de l’opération</string>
+    <string name="go_ahead">Je vous écoute.</string>
+    <string name="stop_talking">Arrêter de parler</string>
+    <string name="history_intro">Touchez une tâche pour examiner chaque étape. Maintenez une tâche pour la supprimer.</string>
+    <string name="memories_intro">Notes que vous avez demandé à JARVIS de mémoriser. Touchez une note pour la modifier, maintenez-la pour la supprimer.</string>
+    <string name="clear_history">Effacer l’historique des tâches</string>
+    <string name="delete_everything">Tout supprimer</string>
+    <string name="load_failed">Impossible de charger les éléments enregistrés.</string>
+    <string name="update_failed">Impossible de mettre à jour les éléments enregistrés.</string>
+    <string name="edit_note">Modifier la note</string>
+    <string name="delete_memory">Supprimer cette mémoire ?
+
+%1$s</string>
+    <string name="confirm_clear_history">Supprimer toutes les tâches enregistrées et leurs étapes ?</string>
+    <string name="confirm_clear_all">Supprimer tout ce que JARVIS a mémorisé ? Cette action est irréversible.</string>
+    <string name="detail_app_name">Nom de l’application</string>
+    <string name="detail_how_to_answer">Comment répondre</string>
+    <string name="detail_note">Note</string>
+    <string name="state_completed">Terminé</string>
+    <string name="state_failed_task">Échec</string>
+    <string name="state_running">En cours</string>
+    <string name="state_interrupted">Interrompu</string>
+    <string name="state_cancelled">Annulé</string>
+    <string name="loading_steps">Chargement des étapes…</string>
+    <string name="steps_load_failed">Impossible de charger les étapes enregistrées.</string>
+    <string name="no_steps">Aucune étape n’a été enregistrée pour cette tâche.</string>
+    <string name="step_of">Étape %1$d sur %2$d
+
+%3$s</string>
 </resources>
